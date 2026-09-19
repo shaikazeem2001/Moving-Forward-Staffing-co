@@ -64,38 +64,41 @@ export default function Navbar({ activeTab, setActiveTab, openConsultationModal 
       }`}>
         <div className="flex items-center justify-between">
           
-          {/* Prominent Brand Logo - Enlarges on Hover */}
+          {/* Prominent Brand Logo - Much Larger with Spring Hover Animation */}
           <motion.div
-            whileHover={{ scale: 1.15 }}
+            whileHover={{ scale: 1.18 }}
             transition={{ type: "spring", stiffness: 300, damping: 15 }}
-            className="flex items-center cursor-pointer group shrink-0 py-0.5"
+            className="flex items-center cursor-pointer group shrink-0 py-1"
             onClick={() => handleNavClick('home')}
           >
             <img
               src="/team/Brand Identity/Logo Family/MFSC LOGO WITHOUT BACKGROUND.PNG"
               alt="Moving Forward Solutions Co. Logo"
-              className="h-12 sm:h-16 md:h-18 w-auto object-contain drop-shadow-md transition-all duration-300 group-hover:drop-shadow-xl"
+              className="h-16 sm:h-20 md:h-24 lg:h-28 max-h-28 w-auto object-contain drop-shadow-lg transition-all duration-300 group-hover:drop-shadow-2xl"
             />
           </motion.div>
 
-          {/* Desktop Links */}
-          <div className="hidden lg:flex items-center gap-1 bg-transparent p-0">
+          {/* Desktop Links with Hover Enlarge Font Effect */}
+          <div className="hidden lg:flex items-center gap-1.5 bg-transparent p-0">
             {navLinks.map((link) => {
               const isActive = activeTab === link.id;
               return (
-                <button
+                <motion.button
                   key={link.id}
                   onClick={() => handleNavClick(link.id)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all duration-200 whitespace-nowrap ${
+                  whileHover={{ scale: 1.18 }}
+                  whileTap={{ scale: 0.95 }}
+                  transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                  className={`px-4 py-2 rounded-full text-xs font-extrabold transition-all duration-200 whitespace-nowrap ${
                     isActive 
-                      ? 'bg-emerald-700 text-white shadow-md shadow-emerald-700/30 font-black' 
+                      ? 'bg-emerald-700 text-white shadow-lg shadow-emerald-700/40 font-black scale-105' 
                       : isHomePageOverImage || isDarkMode
-                      ? 'text-slate-100 hover:text-white hover:bg-white/10'
-                      : 'text-black hover:text-emerald-800 hover:bg-emerald-50'
+                      ? 'text-slate-100 hover:text-white hover:bg-white/20 hover:font-black'
+                      : 'text-black hover:text-emerald-900 hover:bg-emerald-100 hover:font-black'
                   }`}
                 >
                   {link.label}
-                </button>
+                </motion.button>
               );
             })}
           </div>
