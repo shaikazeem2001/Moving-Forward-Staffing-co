@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { Phone, Mail, MapPin, Menu, X, ArrowRight, Briefcase, Calendar, ChevronRight, Sun, Moon } from 'lucide-react';
 import { COMPANY_INFO } from '../data/companyData';
 
@@ -54,23 +55,28 @@ export default function Navbar({ activeTab, setActiveTab, openConsultationModal 
       {/* Dynamic Floating Glass Navbar Container */}
       <div className={`max-w-7xl mx-auto rounded-full transition-all duration-300 ${
         isDarkMode
-          ? 'bg-slate-900/95 backdrop-blur-md border border-slate-700 shadow-2xl py-2 px-3 sm:px-5 text-white'
+          ? 'bg-slate-900/95 backdrop-blur-md border border-slate-700 shadow-2xl py-2 px-4 sm:px-6 text-white'
           : isHomePageOverImage
-          ? 'bg-slate-950/85 backdrop-blur-md border border-slate-700/60 shadow-2xl py-2 px-3 sm:px-5 text-white'
+          ? 'bg-slate-950/85 backdrop-blur-md border border-slate-700/60 shadow-2xl py-2 px-4 sm:px-6 text-white'
           : isScrolled 
-          ? 'bg-white/95 backdrop-blur-md shadow-xl shadow-slate-900/10 border border-slate-200 py-2 px-3 sm:px-5 text-black' 
-          : 'bg-white shadow-md border border-slate-200 py-2 px-3 sm:px-5 text-black'
+          ? 'bg-white/95 backdrop-blur-md shadow-xl shadow-slate-900/10 border border-slate-200 py-2 px-4 sm:px-6 text-black' 
+          : 'bg-white shadow-md border border-slate-200 py-2.5 px-4 sm:px-6 text-black'
       }`}>
         <div className="flex items-center justify-between">
           
-          {/* Brand Logo */}
-          <div className="flex items-center gap-3 cursor-pointer group shrink-0" onClick={() => handleNavClick('home')}>
+          {/* Prominent Brand Logo - Enlarges on Hover */}
+          <motion.div
+            whileHover={{ scale: 1.15 }}
+            transition={{ type: "spring", stiffness: 300, damping: 15 }}
+            className="flex items-center cursor-pointer group shrink-0 py-0.5"
+            onClick={() => handleNavClick('home')}
+          >
             <img
               src="/team/Brand Identity/Logo Family/MFSC LOGO WITHOUT BACKGROUND.PNG"
               alt="Moving Forward Solutions Co. Logo"
-              className="h-10 sm:h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-sm"
+              className="h-12 sm:h-16 md:h-18 w-auto object-contain drop-shadow-md transition-all duration-300 group-hover:drop-shadow-xl"
             />
-          </div>
+          </motion.div>
 
           {/* Desktop Links */}
           <div className="hidden lg:flex items-center gap-1 bg-transparent p-0">
