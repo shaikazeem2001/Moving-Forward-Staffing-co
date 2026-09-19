@@ -5,6 +5,7 @@ import { COMPANY_INFO } from '../data/companyData';
 export default function Navbar({ activeTab, setActiveTab, openConsultationModal }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -17,6 +18,16 @@ export default function Navbar({ activeTab, setActiveTab, openConsultationModal 
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  const toggleTheme = () => {
+    const nextMode = !isDarkMode;
+    setIsDarkMode(nextMode);
+    if (nextMode) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  };
 
   const navLinks = [
     { id: 'home', label: 'Home' },
@@ -33,14 +44,16 @@ export default function Navbar({ activeTab, setActiveTab, openConsultationModal 
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const isHomePageOverImage = activeTab === 'home' && !isScrolled;
+  const isHomePageOverImage = activeTab === 'home' && !isScrolled && !isDarkMode;
 
   return (
     <header className="sticky top-0 z-50 transition-all duration-300 px-3 sm:px-6 pt-3 pb-2">
       
       {/* Dynamic Floating Glass Navbar Container */}
       <div className={`max-w-7xl mx-auto rounded-full transition-all duration-300 ${
-        isHomePageOverImage
+        isDarkMode
+          ? 'bg-slate-900/95 backdrop-blur-md border border-slate-700 shadow-2xl py-2.5 px-3 sm:px-5 text-white'
+          : isHomePageOverImage
           ? 'bg-slate-950/85 backdrop-blur-md border border-slate-700/60 shadow-2xl py-2.5 px-3 sm:px-5 text-white'
           : isScrolled 
           ? 'bg-white/95 backdrop-blur-md shadow-xl shadow-slate-900/10 border border-slate-200 py-2.5 px-3 sm:px-5 text-black' 
@@ -55,12 +68,12 @@ export default function Navbar({ activeTab, setActiveTab, openConsultationModal 
             </div>
             <div>
               <div className={`font-black text-sm sm:text-base tracking-tight flex items-center gap-1 ${
-                isHomePageOverImage ? 'text-white' : 'text-black'
+                isHomePageOverImage || isDarkMode ? 'text-white' : 'text-black'
               }`}>
                 Moving Forward <span className="text-emerald-400 font-black">Solutions</span>
               </div>
               <p className={`text-[9px] uppercase tracking-wider font-bold ${
-                isHomePageOverImage ? 'text-emerald-300 opacity-90' : 'text-black opacity-80'
+                isHomePageOverImage || isDarkMode ? 'text-emerald-300 opacity-90' : 'text-black opacity-80'
               }`}>
                 Staffing & Workforce Co.
               </p>
@@ -78,7 +91,7 @@ export default function Navbar({ activeTab, setActiveTab, openConsultationModal 
                   className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all duration-200 whitespace-nowrap ${
                     isActive 
                       ? 'bg-emerald-700 text-white shadow-md shadow-emerald-700/30 font-black' 
-                      : isHomePageOverImage
+                      : isHomePageOverImage || isDarkMode
                       ? 'text-slate-100 hover:text-white hover:bg-white/10'
                       : 'text-black hover:text-emerald-800 hover:bg-emerald-50'
                   }`}
@@ -94,18 +107,20 @@ export default function Navbar({ activeTab, setActiveTab, openConsultationModal 
             
             {/* Dark/White Theme Toggle Icon Button */}
             <button
-              onClick={() => {
-                document.documentElement.classList.toggle('dark');
-              }}
-              className={`p-2 rounded-full border transition-all duration-200 hover:scale-105 ${
-                isHomePageOverImage
-                  ? 'bg-slate-800 text-amber-300 border-slate-700 hover:bg-slate-700'
-                  : 'bg-slate-100 text-slate-800 border-slate-200 hover:bg-slate-200'
+              type="button"
+              onClick={toggleTheme}
+              className={`p-2 rounded-full border transition-all duration-300 hover:scale-110 active:scale-95 shadow-md flex items-center justify-center ${
+                isDarkMode
+                  ? 'bg-slate-800 text-amber-300 border-amber-400/40 hover:bg-slate-700'
+                  : 'bg-slate-100 text-slate-800 border-slate-300 hover:bg-emerald-100'
               }`}
-              title="Toggle Light / Dark Theme"
+              title={isDarkMode ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
             >
-              <Sun className="w-4 h-4 hidden dark:block text-amber-400" />
-              <Moon className="w-4 h-4 block dark:hidden text-slate-700" />
+              {isDarkMode ? (
+                <Sun className="w-4.5 h-4.5 text-amber-400" />
+              ) : (
+                <Moon className="w-4.5 h-4.5 text-slate-800" />
+              )}
             </button>
 
             <a 
