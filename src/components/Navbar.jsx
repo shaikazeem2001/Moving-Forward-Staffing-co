@@ -55,46 +55,47 @@ export default function Navbar({ activeTab, setActiveTab, openConsultationModal 
       {/* Dynamic Floating Glass Navbar Container */}
       <div className={`max-w-7xl mx-auto rounded-full transition-all duration-300 ${
         isDarkMode
-          ? 'bg-slate-900/95 backdrop-blur-md border border-slate-700 shadow-2xl py-2 px-4 sm:px-6 text-white'
+          ? 'bg-slate-900/95 backdrop-blur-md border border-slate-700 shadow-2xl py-3 px-5 sm:px-8 text-white'
           : isHomePageOverImage
-          ? 'bg-slate-950/85 backdrop-blur-md border border-slate-700/60 shadow-2xl py-2 px-4 sm:px-6 text-white'
+          ? 'bg-slate-950/85 backdrop-blur-md border border-slate-700/60 shadow-2xl py-3 px-5 sm:px-8 text-white'
           : isScrolled 
-          ? 'bg-white/95 backdrop-blur-md shadow-xl shadow-slate-900/10 border border-slate-200 py-2 px-4 sm:px-6 text-black' 
-          : 'bg-white shadow-md border border-slate-200 py-2.5 px-4 sm:px-6 text-black'
+          ? 'bg-white/95 backdrop-blur-md shadow-xl shadow-slate-900/10 border border-slate-200 py-3 px-5 sm:px-8 text-black' 
+          : 'bg-white shadow-md border border-slate-200 py-3.5 px-5 sm:px-8 text-black'
       }`}>
         <div className="flex items-center justify-between">
           
-          {/* Prominent Brand Logo - Much Larger with Spring Hover Animation */}
+          {/* Prominent Brand Logo - Fast Ultra-Enlarge Spring Animation */}
           <motion.div
-            whileHover={{ scale: 1.18 }}
-            transition={{ type: "spring", stiffness: 300, damping: 15 }}
+            whileHover={{ scale: 1.35 }}
+            whileTap={{ scale: 0.95 }}
+            transition={{ type: "spring", stiffness: 650, damping: 15 }}
             className="flex items-center cursor-pointer group shrink-0 py-1"
             onClick={() => handleNavClick('home')}
           >
             <img
               src="/team/Brand Identity/Logo Family/MFSC LOGO WITHOUT BACKGROUND.PNG"
               alt="Moving Forward Solutions Co. Logo"
-              className="h-16 sm:h-20 md:h-24 lg:h-28 max-h-28 w-auto object-contain drop-shadow-lg transition-all duration-300 group-hover:drop-shadow-2xl"
+              className="h-18 sm:h-22 md:h-26 lg:h-32 max-h-32 w-auto object-contain drop-shadow-xl transition-all duration-150 group-hover:drop-shadow-2xl"
             />
           </motion.div>
 
-          {/* Desktop Links with Hover Enlarge Font Effect */}
-          <div className="hidden lg:flex items-center gap-1.5 bg-transparent p-0">
+          {/* Desktop Links with Fast & Dramatically Larger Hover Font Effect */}
+          <div className="hidden lg:flex items-center gap-2 bg-transparent p-0">
             {navLinks.map((link) => {
               const isActive = activeTab === link.id;
               return (
                 <motion.button
                   key={link.id}
                   onClick={() => handleNavClick(link.id)}
-                  whileHover={{ scale: 1.18 }}
-                  whileTap={{ scale: 0.95 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 17 }}
-                  className={`px-4 py-2 rounded-full text-xs font-extrabold transition-all duration-200 whitespace-nowrap ${
+                  whileHover={{ scale: 1.38, y: -2 }}
+                  whileTap={{ scale: 0.92 }}
+                  transition={{ type: "spring", stiffness: 700, damping: 14 }}
+                  className={`px-4 py-2.5 rounded-full text-xs sm:text-sm font-black transition-all duration-100 whitespace-nowrap ${
                     isActive 
-                      ? 'bg-emerald-700 text-white shadow-lg shadow-emerald-700/40 font-black scale-105' 
+                      ? 'bg-emerald-700 text-white shadow-xl shadow-emerald-700/40 font-black scale-105 border border-emerald-500/30' 
                       : isHomePageOverImage || isDarkMode
-                      ? 'text-slate-100 hover:text-white hover:bg-white/20 hover:font-black'
-                      : 'text-black hover:text-emerald-900 hover:bg-emerald-100 hover:font-black'
+                      ? 'text-slate-100 hover:text-white hover:bg-emerald-600/30 hover:shadow-lg'
+                      : 'text-black hover:text-emerald-950 hover:bg-emerald-100 hover:shadow-md'
                   }`}
                 >
                   {link.label}
