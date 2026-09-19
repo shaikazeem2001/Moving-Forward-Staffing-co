@@ -1,10 +1,22 @@
 @import url('https://fonts.googleapis.com/css2?family=Google+Sans+Text:wght@400;500;700&family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap');
 @import "tailwindcss";
 
+@variant dark (&:where(.dark, .dark *));
+
 @layer base {
   :root {
     --font-heading: 'Google Sans Text', 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  html {
+    background-color: #ffffff;
+    transition: background-color 0.3s ease;
+  }
+
+  html.dark {
+    background-color: #070b14;
+    color-scheme: dark;
   }
 
   body {
@@ -17,8 +29,8 @@
   }
 
   html.dark body {
-    background-color: #070b14;
-    color: #ffffff;
+    background-color: #070b14 !important;
+    color: #ffffff !important;
   }
 
   /* Text Colors for Light Theme */
@@ -34,9 +46,8 @@
   html.dark h5, 
   html.dark h6, 
   html.dark p, 
-  html.dark label,
-  html.dark span:not(.text-gradient-green):not(.text-emerald-400):not(.text-emerald-300):not(.text-white) {
-    color: #ffffff !important;
+  html.dark label {
+    color: #ffffff;
   }
 }
 

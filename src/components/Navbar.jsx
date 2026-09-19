@@ -5,7 +5,9 @@ import { COMPANY_INFO } from '../data/companyData';
 export default function Navbar({ activeTab, setActiveTab, openConsultationModal }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    return document.documentElement.classList.contains('dark');
+  });
 
   useEffect(() => {
     const handleScroll = () => {
@@ -52,32 +54,22 @@ export default function Navbar({ activeTab, setActiveTab, openConsultationModal 
       {/* Dynamic Floating Glass Navbar Container */}
       <div className={`max-w-7xl mx-auto rounded-full transition-all duration-300 ${
         isDarkMode
-          ? 'bg-slate-900/95 backdrop-blur-md border border-slate-700 shadow-2xl py-2.5 px-3 sm:px-5 text-white'
+          ? 'bg-slate-900/95 backdrop-blur-md border border-slate-700 shadow-2xl py-2 px-3 sm:px-5 text-white'
           : isHomePageOverImage
-          ? 'bg-slate-950/85 backdrop-blur-md border border-slate-700/60 shadow-2xl py-2.5 px-3 sm:px-5 text-white'
+          ? 'bg-slate-950/85 backdrop-blur-md border border-slate-700/60 shadow-2xl py-2 px-3 sm:px-5 text-white'
           : isScrolled 
-          ? 'bg-white/95 backdrop-blur-md shadow-xl shadow-slate-900/10 border border-slate-200 py-2.5 px-3 sm:px-5 text-black' 
-          : 'bg-white shadow-md border border-slate-200 py-3 px-3 sm:px-5 text-black'
+          ? 'bg-white/95 backdrop-blur-md shadow-xl shadow-slate-900/10 border border-slate-200 py-2 px-3 sm:px-5 text-black' 
+          : 'bg-white shadow-md border border-slate-200 py-2 px-3 sm:px-5 text-black'
       }`}>
         <div className="flex items-center justify-between">
           
           {/* Brand Logo */}
-          <div className="flex items-center gap-2.5 cursor-pointer group shrink-0" onClick={() => handleNavClick('home')}>
-            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 text-white flex items-center justify-center shadow-md shadow-emerald-600/20 group-hover:scale-105 transition-transform duration-300">
-              <Briefcase className="w-4.5 h-4.5 text-white" />
-            </div>
-            <div>
-              <div className={`font-black text-sm sm:text-base tracking-tight flex items-center gap-1 ${
-                isHomePageOverImage || isDarkMode ? 'text-white' : 'text-black'
-              }`}>
-                Moving Forward <span className="text-emerald-400 font-black">Solutions</span>
-              </div>
-              <p className={`text-[9px] uppercase tracking-wider font-bold ${
-                isHomePageOverImage || isDarkMode ? 'text-emerald-300 opacity-90' : 'text-black opacity-80'
-              }`}>
-                Staffing & Workforce Co.
-              </p>
-            </div>
+          <div className="flex items-center gap-3 cursor-pointer group shrink-0" onClick={() => handleNavClick('home')}>
+            <img
+              src="/team/Brand Identity/Logo Family/MFSC LOGO WITHOUT BACKGROUND.PNG"
+              alt="Moving Forward Solutions Co. Logo"
+              className="h-10 sm:h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-sm"
+            />
           </div>
 
           {/* Desktop Links */}

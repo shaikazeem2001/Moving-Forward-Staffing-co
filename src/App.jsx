@@ -25,7 +25,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans selection:bg-emerald-600 selection:text-white transition-colors duration-300">
+    <div className="min-h-screen bg-white dark:bg-[#070b14] text-slate-900 dark:text-white flex flex-col font-sans selection:bg-emerald-600 selection:text-white transition-colors duration-300">
       
       {/* Navbar */}
       <Navbar

@@ -143,7 +143,7 @@ export default function Home({ setActiveTab, openConsultationModal }) {
         {/* Bottom Border SVG Wave Divider */}
         <div className="absolute bottom-0 left-0 right-0 w-full overflow-hidden leading-none z-30 pointer-events-none">
           <svg
-            className="relative block w-full h-12 sm:h-16 lg:h-20 text-white"
+            className="relative block w-full h-12 sm:h-16 lg:h-20 text-white dark:text-[#070b14] transition-colors"
             viewBox="0 0 1200 120"
             preserveAspectRatio="none"
           >

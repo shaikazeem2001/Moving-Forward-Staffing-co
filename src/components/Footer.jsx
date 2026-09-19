@@ -30,12 +30,11 @@ export default function Footer({ setActiveTab, openConsultationModal }) {
           {/* Brand Info */}
           <div className="lg:col-span-2 space-y-4">
             <div className="flex items-center gap-3 cursor-pointer" onClick={() => navLinkClick('home')}>
-              <div className="flex items-center justify-center w-10 h-10 rounded-full bg-gradient-to-br from-emerald-600 to-teal-800 text-white shadow-md">
-                <Briefcase className="w-5 h-5" />
-              </div>
-              <span className="font-black text-xl text-white tracking-tight">
-                Moving Forward <span className="text-emerald-400">Solutions</span>
-              </span>
+              <img
+                src="/team/Brand Identity/Logo Family/MFSC LOGO WITHOUT BACKGROUND.PNG"
+                alt="Moving Forward Solutions Co. Logo"
+                className="h-12 sm:h-14 w-auto object-contain drop-shadow-md"
+              />
             </div>
 
             <p className="text-xs text-slate-200 leading-relaxed max-w-sm font-semibold">
