@@ -64,9 +64,9 @@ export default function Navbar({ activeTab, setActiveTab, openConsultationModal 
       }`}>
         <div className="flex items-center justify-between">
           
-          {/* Prominent Brand Logo - Fast Ultra-Enlarge Spring Animation */}
+          {/* Prominent Brand Logo - Extra-Large with Fast Spring Hover Animation */}
           <motion.div
-            whileHover={{ scale: 1.35 }}
+            whileHover={{ scale: 1.30 }}
             whileTap={{ scale: 0.95 }}
             transition={{ type: "spring", stiffness: 650, damping: 15 }}
             className="flex items-center cursor-pointer group shrink-0 py-1"
@@ -75,7 +75,7 @@ export default function Navbar({ activeTab, setActiveTab, openConsultationModal 
             <img
               src="/team/Brand Identity/Logo Family/MFSC LOGO WITHOUT BACKGROUND.PNG"
               alt="Moving Forward Solutions Co. Logo"
-              className="h-18 sm:h-22 md:h-26 lg:h-32 max-h-32 w-auto object-contain drop-shadow-xl transition-all duration-150 group-hover:drop-shadow-2xl"
+              className="h-24 sm:h-28 md:h-36 lg:h-44 max-h-44 w-auto object-contain drop-shadow-xl transition-all duration-150 group-hover:drop-shadow-2xl"
             />
           </motion.div>
 
