@@ -38,7 +38,7 @@
     color: inherit;
   }
 
-  /* Text Colors for Dark Theme */
+  /* Text Colors for Dark Theme - Ensures headlines & body copy render crisp white font */
   html.dark h1, 
   html.dark h2, 
   html.dark h3, 
@@ -47,7 +47,35 @@
   html.dark h6, 
   html.dark p, 
   html.dark label {
-    color: #ffffff;
+    color: #ffffff !important;
+  }
+
+  html.dark .text-black,
+  html.dark .text-slate-900,
+  html.dark .text-slate-800,
+  html.dark .text-slate-700 {
+    color: #ffffff !important;
+  }
+
+  html.dark .bg-white {
+    background-color: #0f172a !important;
+    color: #ffffff !important;
+    border-color: #334155 !important;
+  }
+
+  html.dark .bg-slate-50,
+  html.dark .bg-slate-100 {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+    border-color: #334155 !important;
+  }
+
+  html.dark input,
+  html.dark select,
+  html.dark textarea {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+    border-color: #475569 !important;
   }
 }
 

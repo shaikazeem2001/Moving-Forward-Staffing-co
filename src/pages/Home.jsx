@@ -160,10 +160,10 @@ export default function Home({ setActiveTab, openConsultationModal }) {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="text-center space-y-3 max-w-2xl mx-auto">
           <span className="green-pill green-pill-emerald text-[11px]">Core Industry Focus</span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
             Who We Serve
           </h2>
-          <p className="text-slate-600 text-xs sm:text-sm font-medium">
+          <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm font-medium">
             Providing reliable staffing solutions tailored to your facility and job site demands across the Gulf Coast.
           </p>
         </div>
@@ -178,11 +178,11 @@ export default function Home({ setActiveTab, openConsultationModal }) {
               </div>
 
               <div>
-                <h3 className="text-2xl font-extrabold text-slate-900">Healthcare</h3>
-                <p className="text-xs font-semibold text-emerald-700 mt-1">Long-Term Care • Assisted Living • I/DD • Home Health</p>
+                <h3 className="text-2xl font-extrabold text-slate-900 dark:text-white">Healthcare</h3>
+                <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 mt-1">Long-Term Care • Assisted Living • I/DD • Home Health</p>
               </div>
 
-              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
+              <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed font-medium">
                 We partner with Long-Term Care facilities, assisted living facilities, I/DD providers and home health agencies to provide skilled healthcare professionals who deliver quality patient care. Whether you need nurses, CNAs, med techs, or patient care techs we ensure reliable staffing solutions tailored to your facility's needs.
               </p>
 
@@ -217,11 +217,11 @@ export default function Home({ setActiveTab, openConsultationModal }) {
               </div>
 
               <div>
-                <h3 className="text-2xl font-extrabold text-slate-900">Construction</h3>
-                <p className="text-xs font-semibold text-teal-700 mt-1">OSHA-Certified • Skilled Trades • General Labor</p>
+                <h3 className="text-2xl font-extrabold text-slate-900 dark:text-white">Construction</h3>
+                <p className="text-xs font-semibold text-teal-700 dark:text-teal-400 mt-1">OSHA-Certified • Skilled Trades • General Labor</p>
               </div>
 
-              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
+              <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed font-medium">
                 We supply construction companies with skilled tradespeople and general laborers who are OSHA-certified workers to keep projects running smoothly and safely. From short-term labor to long-term placements, we provide dependable staffing to meet your job site demands.
               </p>
 
@@ -257,11 +257,11 @@ export default function Home({ setActiveTab, openConsultationModal }) {
           
           {/* Left Column: About Copy (Matching Screenshot Layout Exactly) */}
           <div className="lg:col-span-6 space-y-6">
-            <h2 className="text-4xl sm:text-5xl font-black text-black tracking-tight">
+            <h2 className="text-4xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight">
               About
             </h2>
 
-            <p className="text-black text-sm sm:text-base leading-relaxed font-semibold">
+            <p className="text-slate-900 dark:text-slate-100 text-sm sm:text-base leading-relaxed font-semibold">
               Established in 2025, Moving Forward Staffing Company aims to be a leader in providing highly trained professionals to job sites and facilities along the Gulf Coast. Our commitment to enhancing the workforce drives our mission. Through fair labor practices, continuous employee development, and strategic partnerships, we set new benchmarks in the industry, benefiting both workers and businesses.
             </p>
 
@@ -312,15 +312,15 @@ export default function Home({ setActiveTab, openConsultationModal }) {
           <div className="lg:col-span-7 p-8 rounded-3xl green-card border border-emerald-200 space-y-6 flex flex-col justify-between">
             <div className="space-y-4">
               <span className="green-pill green-pill-emerald text-[11px]">Founders' Origin</span>
-              <h3 className="text-2xl font-black text-black">Why We Started.</h3>
+              <h3 className="text-2xl font-black text-slate-900 dark:text-white">Why We Started.</h3>
 
-              <p className="text-xs sm:text-sm text-black leading-relaxed font-semibold">
+              <p className="text-xs sm:text-sm text-slate-900 dark:text-slate-200 leading-relaxed font-semibold">
                 At Moving Forward Staffing Co., we started with a clear mission—to bridge the gap between skilled professionals and industries that need them most. As a nurse, Ebonee' saw firsthand how poorly trained staff compromised patient safety and quality of care. Meanwhile, Travis experienced the unfair wages and lack of recognition for skilled laborers in the construction industry.
               </p>
 
-              <div className="p-5 rounded-2xl bg-emerald-50/90 border border-emerald-200 space-y-2 relative">
+              <div className="p-5 rounded-2xl bg-emerald-50/90 dark:bg-slate-900 border border-emerald-200 space-y-2 relative">
                 <Quote className="w-8 h-8 text-emerald-300 absolute top-3 right-4 opacity-50 pointer-events-none" />
-                <p className="text-xs sm:text-sm text-black font-bold italic leading-relaxed relative z-10">
+                <p className="text-xs sm:text-sm text-slate-900 dark:text-slate-100 font-bold italic leading-relaxed relative z-10">
                   "We knew there had to be a better way. Instead of watching the void get filled by underqualified workers, we built a solution—a staffing agency that prioritizes expertise, fair compensation, and excellence. Today, we proudly connect healthcare and construction businesses with top-tier professionals, ensuring quality care and craftsmanship every time."
                 </p>
                 <div className="text-[11px] font-extrabold text-emerald-800 pt-1">
@@ -337,10 +337,10 @@ export default function Home({ setActiveTab, openConsultationModal }) {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="text-center space-y-3 max-w-2xl mx-auto">
           <span className="green-pill green-pill-emerald text-[11px]">Advancement Framework</span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
             Advance, Reassess, and Mentor
           </h2>
-          <p className="text-slate-600 text-xs sm:text-sm font-medium">
+          <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm font-medium">
             Build a sustainable career through reliable placements, support, and continuous growth.
           </p>
         </div>
@@ -352,8 +352,8 @@ export default function Home({ setActiveTab, openConsultationModal }) {
                 <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-extrabold text-xl flex items-center justify-center shadow-md">
                   {idx + 1}
                 </div>
-                <h3 className="text-xl font-extrabold text-slate-900">{pillar.title}</h3>
-                <p className="text-xs text-slate-600 leading-relaxed font-medium">{pillar.desc}</p>
+                <h3 className="text-xl font-extrabold text-slate-900 dark:text-white">{pillar.title}</h3>
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-medium">{pillar.desc}</p>
               </div>
 
               <div className="pt-3 border-t border-slate-100">
@@ -427,7 +427,7 @@ export default function Home({ setActiveTab, openConsultationModal }) {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="text-center space-y-2">
           <span className="green-pill green-pill-emerald text-[11px]">Partner Feedback</span>
-          <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">What Our Partners Say</h2>
+          <h2 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">What Our Partners Say</h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -439,12 +439,12 @@ export default function Home({ setActiveTab, openConsultationModal }) {
                     <Star key={i} className="w-4 h-4 fill-amber-400" />
                   ))}
                 </div>
-                <p className="text-xs text-slate-700 italic leading-relaxed font-medium">"{t.text}"</p>
+                <p className="text-xs text-slate-700 dark:text-slate-200 italic leading-relaxed font-medium">"{t.text}"</p>
               </div>
 
               <div className="pt-4 border-t border-slate-100">
-                <div className="font-extrabold text-sm text-slate-900">{t.name}</div>
-                <div className="text-[11px] text-emerald-700 font-bold">{t.role}</div>
+                <div className="font-extrabold text-sm text-slate-900 dark:text-white">{t.name}</div>
+                <div className="text-[11px] text-emerald-700 dark:text-emerald-400 font-bold">{t.role}</div>
               </div>
             </div>
           ))}

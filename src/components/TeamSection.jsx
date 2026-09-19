@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { TEAM_MEMBERS } from '../data/companyData';
 import { Sparkles, Star, Users, ArrowRight, ShieldCheck, HeartPulse, HardHat, Award, ChevronRight } from 'lucide-react';
+import Skiper6HoverMembers from './skiper/Skiper6HoverMembers';
 
 export default function TeamSection({ openConsultationModal }) {
-  const [activeTab, setActiveTab] = useState('bento'); // 'bento' or 'orbit'
+  const [activeTab, setActiveTab] = useState('skiper6'); // 'skiper6', 'bento', or 'orbit'
   const [selectedMember, setSelectedMember] = useState(TEAM_MEMBERS[0]);
 
   return (
@@ -60,12 +61,22 @@ export default function TeamSection({ openConsultationModal }) {
         </motion.p>
 
         {/* View Switcher Pills */}
-        <div className="pt-2 flex justify-center gap-2">
+        <div className="pt-2 flex flex-wrap justify-center gap-2">
+          <button
+            onClick={() => setActiveTab('skiper6')}
+            className={`px-4.5 py-2 rounded-full text-xs font-black transition-all ${
+              activeTab === 'skiper6'
+                ? 'bg-emerald-700 text-white shadow-lg shadow-emerald-700/30 scale-105'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-emerald-50'
+            }`}
+          >
+            🚀 Skiper6 Hover Members
+          </button>
           <button
             onClick={() => setActiveTab('bento')}
-            className={`px-4 py-2 rounded-full text-xs font-black transition-all ${
+            className={`px-4.5 py-2 rounded-full text-xs font-black transition-all ${
               activeTab === 'bento'
-                ? 'bg-emerald-700 text-white shadow-lg shadow-emerald-700/25 scale-105'
+                ? 'bg-emerald-700 text-white shadow-lg shadow-emerald-700/30 scale-105'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-emerald-50'
             }`}
           >
@@ -73,9 +84,9 @@ export default function TeamSection({ openConsultationModal }) {
           </button>
           <button
             onClick={() => setActiveTab('orbit')}
-            className={`px-4 py-2 rounded-full text-xs font-black transition-all ${
+            className={`px-4.5 py-2 rounded-full text-xs font-black transition-all ${
               activeTab === 'orbit'
-                ? 'bg-emerald-700 text-white shadow-lg shadow-emerald-700/25 scale-105'
+                ? 'bg-emerald-700 text-white shadow-lg shadow-emerald-700/30 scale-105'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-emerald-50'
             }`}
           >
@@ -83,6 +94,11 @@ export default function TeamSection({ openConsultationModal }) {
           </button>
         </div>
       </div>
+
+      {/* VIEW 0: SKIPER UI SKIPER6 HOVER MEMBERS */}
+      {activeTab === 'skiper6' && (
+        <Skiper6HoverMembers openConsultationModal={openConsultationModal} />
+      )}
 
       {/* VIEW 1: CREATIVE BENTO GRID (Screenshot 3 Design) */}
       {activeTab === 'bento' && (
