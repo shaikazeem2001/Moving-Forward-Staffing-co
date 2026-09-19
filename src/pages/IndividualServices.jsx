@@ -1,10 +1,17 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { UserCheck, FileText, Target, MessageSquare, BookOpen, CheckCircle2, ArrowRight, Sparkles, Calendar } from 'lucide-react';
 import { INDIVIDUAL_SERVICES } from '../data/companyData';
 
 export default function IndividualServices({ openConsultationModal, setActiveTab }) {
   return (
-    <div className="space-y-20 pb-20 text-black">
+    <motion.div 
+      initial={{ opacity: 0, y: 15 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -15 }}
+      transition={{ duration: 0.4 }}
+      className="space-y-20 pb-20 text-black dark:text-white"
+    >
       
       {/* Header */}
       <section className="relative pt-12 pb-14 text-center overflow-hidden">
@@ -111,6 +118,6 @@ export default function IndividualServices({ openConsultationModal, setActiveTab
         </div>
       </section>
 
-    </div>
+    </motion.div>
   );
 }

@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { ArrowRight, Calendar, Users, Briefcase, Award, TrendingUp, CheckCircle2, ShieldCheck, ChevronRight, ExternalLink, Check, HeartPulse, HardHat, Info, BookOpen, Quote, Target, Building2, Star } from 'lucide-react';
 import { COMPANY_INFO, WHO_WE_SERVE_INDUSTRIES, HOME_PILLARS, ECOSYSTEM_BENEFITS, TESTIMONIALS } from '../data/companyData';
 import { SlidingNumber } from '@/components/animate-ui/primitives/texts/sliding-number';
@@ -6,7 +7,13 @@ import InteractiveDashboard from '../components/InteractiveDashboard';
 
 export default function Home({ setActiveTab, openConsultationModal }) {
   return (
-    <div className="space-y-24 pb-20">
+    <motion.div 
+      initial={{ opacity: 0, y: 15 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -15 }}
+      transition={{ duration: 0.4 }}
+      className="space-y-24 pb-20"
+    >
       
       {/* HERO SECTION WITH CRISP BACKGROUND IMAGE & BOTTOM WAVE DESIGN */}
       <section className="relative -mt-20 pt-28 lg:pt-36 pb-20 lg:pb-28 overflow-hidden bg-slate-900">
@@ -470,6 +477,6 @@ export default function Home({ setActiveTab, openConsultationModal }) {
         </div>
       </section>
 
-    </div>
+    </motion.div>
   );
 }

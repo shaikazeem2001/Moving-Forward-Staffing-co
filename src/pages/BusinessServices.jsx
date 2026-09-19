@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import { Building2, Users, Briefcase, Award, TrendingUp, CheckCircle2, ArrowRight, ShieldCheck, Sparkles, ChevronDown, ChevronUp, ExternalLink, HelpCircle, MapPin } from 'lucide-react';
 import { COMPANY_INFO, BUSINESS_SERVICES_SUITE, WHO_WE_SERVE_INFO, FAQS } from '../data/companyData';
 
@@ -10,7 +11,13 @@ export default function BusinessServices({ openConsultationModal }) {
   };
 
   return (
-    <div className="space-y-20 pb-20 text-black">
+    <motion.div 
+      initial={{ opacity: 0, y: 15 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -15 }}
+      transition={{ duration: 0.4 }}
+      className="space-y-20 pb-20 text-black dark:text-white"
+    >
       
       {/* Header */}
       <section className="relative pt-12 pb-14 text-center overflow-hidden">
@@ -169,6 +176,6 @@ export default function BusinessServices({ openConsultationModal }) {
         </div>
       </section>
 
-    </div>
+    </motion.div>
   );
 }

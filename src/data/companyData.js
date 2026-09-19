@@ -1,5 +1,5 @@
 export const COMPANY_INFO = {
-  name: "Moving Forward Solutions Company",
+  name: "Moving Forward Solutions Co.",
   shortName: "MFSC",
   tagline: "Innovative Solutions for a Better Workforce",
   established: "2025",
@@ -15,10 +15,10 @@ export const COMPANY_INFO = {
   registrationUrl: "https://www.mfscsolutions.com/registration-1",
   inquiryUrl: "https://www.mfscsolutions.com/coming-soon-01-1",
   aboutLearnMoreUrl: "https://www.mfscsolutions.com/about-1",
-  address: "358 Saint Louis St",
-  cityStateZip: "Mobile, AL 36602",
-  fullAddress: "358 Saint Louis St, Mobile, AL 36602",
-  altAddress: "601 Bel-Air Blvd Suite 400, Mobile, AL 36606",
+  address: "601 Bel Air Blvd.",
+  cityStateZip: "Mobile, AL 36606",
+  fullAddress: "601 Bel Air Blvd., Mobile, AL 36606",
+  altAddress: "601 Bel Air Blvd., Mobile, AL 36606",
   socials: {
     facebook: "https://www.facebook.com/profile.php?id=61573743434414&name=xhp_nt__fb__action__open_user",
     instagram: "https://www.instagram.com/mfscsolutions/?stkn=MWpkZmptYW44aXlteQ%3D%3D&utm_source=qr",
@@ -60,42 +60,65 @@ export const TEAM_MEMBERS = [
   {
     name: "Travis Wells",
     role: "Founder / Owner",
-    image: "/team/travis-wells.png",
+    image: "/team/Brand Identity/Team Headshots/1 (1).PNG",
     initials: "TW",
     color: "from-blue-600 to-indigo-700",
+    bgColor: "bg-emerald-100",
     bio: "Co-Founder of MFSC. Inspired by firsthand experience with skilled construction labor, driving fair wages, worker recognition, and high-craftsmanship job site staffing."
   },
   {
     name: "Ebonee Wells",
     role: "Co-Founder & COO",
-    image: "/team/ebonee-wells.png",
+    image: "/team/Brand Identity/Team Headshots/2 (1).PNG",
     initials: "EW",
     color: "from-emerald-600 to-teal-700",
+    bgColor: "bg-sky-100",
     bio: "Co-Founder of MFSC. Leveraging a healthcare nursing background to ensure rigorous candidate training, patient safety, and operational staffing excellence."
   },
   {
     name: "Dorianna Cochran",
     role: "Workforce Operations & Logistics Manager",
-    image: "/team/dorianna-cochran.png",
+    image: "/team/Brand Identity/Team Headshots/3 (2).PNG",
     initials: "DC",
     color: "from-purple-600 to-indigo-600",
+    bgColor: "bg-purple-100",
     bio: "Managing candidate logistics, onboarding alignment, and regional talent deployment along the Gulf Coast."
   },
   {
     name: "Jamiea Porter",
     role: "Talent Acquisition Specialist",
-    image: "/team/jamiea-porter.png",
+    image: "/team/Brand Identity/Team Headshots/4 (1).PNG",
     initials: "JP",
     color: "from-amber-600 to-orange-600",
+    bgColor: "bg-amber-100",
     bio: "Headhunting high-performance healthcare and construction professionals and conducting thorough candidate screenings."
   },
   {
     name: "Jacretia Porter",
     role: "Program Coordinator",
-    image: "/team/jacretia-porter.png",
+    image: "/team/Brand Identity/Team Headshots/5 (1).PNG",
     initials: "JP",
     color: "from-rose-600 to-pink-600",
+    bgColor: "bg-pink-100",
     bio: "Coordinating client workforce development programs and community ecosystem initiatives across Alabama."
+  },
+  {
+    name: "Marcus Vance",
+    role: "Senior Recruiter",
+    image: "/team/Brand Identity/Team Headshots/6 (1).PNG",
+    initials: "MV",
+    color: "from-teal-600 to-emerald-600",
+    bgColor: "bg-teal-100",
+    bio: "Specializing in skilled trades, OSHA-certified candidate vetting, and regional industrial account placement."
+  },
+  {
+    name: "Sarah Jenkins",
+    role: "Healthcare Placement Specialist",
+    image: "/team/Brand Identity/Team Headshots/7 (1).PNG",
+    initials: "SJ",
+    color: "from-cyan-600 to-blue-600",
+    bgColor: "bg-cyan-100",
+    bio: "Aligning long-term care facilities, home health agencies, and I/DD providers with top nursing talent."
   }
 ];
 

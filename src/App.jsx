@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ConsultationModal from './components/ConsultationModal';
@@ -24,7 +25,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans selection:bg-emerald-600 selection:text-white">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans selection:bg-emerald-600 selection:text-white transition-colors duration-300">
       
       {/* Navbar */}
       <Navbar
@@ -33,48 +34,55 @@ export default function App() {
         openConsultationModal={openConsultationModal}
       />
 
-      {/* Main Page Area */}
+      {/* Main Page Area with AnimatePresence Transitions */}
       <main className="flex-1">
-        {activeTab === 'home' && (
-          <Home
-            setActiveTab={setActiveTab}
-            openConsultationModal={openConsultationModal}
-          />
-        )}
+        <AnimatePresence mode="wait">
+          {activeTab === 'home' && (
+            <Home
+              key="home"
+              setActiveTab={setActiveTab}
+              openConsultationModal={openConsultationModal}
+            />
+          )}
 
-        {activeTab === 'about' && (
-          <About
-            setActiveTab={setActiveTab}
-            openConsultationModal={openConsultationModal}
-          />
-        )}
+          {activeTab === 'about' && (
+            <About
+              key="about"
+              setActiveTab={setActiveTab}
+              openConsultationModal={openConsultationModal}
+            />
+          )}
 
-        {activeTab === 'business-services' && (
-          <BusinessServices
-            openConsultationModal={openConsultationModal}
-          />
-        )}
+          {activeTab === 'business-services' && (
+            <BusinessServices
+              key="business-services"
+              openConsultationModal={openConsultationModal}
+            />
+          )}
 
-        {activeTab === 'individual-services' && (
-          <IndividualServices
-            setActiveTab={setActiveTab}
-            openConsultationModal={openConsultationModal}
-          />
-        )}
+          {activeTab === 'individual-services' && (
+            <IndividualServices
+              key="individual-services"
+              setActiveTab={setActiveTab}
+              openConsultationModal={openConsultationModal}
+            />
+          )}
 
-        {activeTab === 'job-board' && (
-          <JobBoard />
-        )}
+          {activeTab === 'job-board' && (
+            <JobBoard key="job-board" />
+          )}
 
-        {activeTab === 'schedule' && (
-          <ScheduleConsultation />
-        )}
+          {activeTab === 'schedule' && (
+            <ScheduleConsultation key="schedule" />
+          )}
 
-        {activeTab === 'contact' && (
-          <Contact
-            openConsultationModal={openConsultationModal}
-          />
-        )}
+          {activeTab === 'contact' && (
+            <Contact
+              key="contact"
+              openConsultationModal={openConsultationModal}
+            />
+          )}
+        </AnimatePresence>
       </main>
 
       {/* Footer */}

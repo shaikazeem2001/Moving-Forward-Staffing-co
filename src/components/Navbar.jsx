@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Phone, Mail, MapPin, Menu, X, ArrowRight, Briefcase, Calendar, ChevronRight } from 'lucide-react';
+import { Phone, Mail, MapPin, Menu, X, ArrowRight, Briefcase, Calendar, ChevronRight, Sun, Moon } from 'lucide-react';
 import { COMPANY_INFO } from '../data/companyData';
 
 export default function Navbar({ activeTab, setActiveTab, openConsultationModal }) {
@@ -89,8 +89,25 @@ export default function Navbar({ activeTab, setActiveTab, openConsultationModal 
             })}
           </div>
 
-          {/* Action Buttons & Quick Contact */}
+          {/* Action Buttons & Quick Contact & Theme Toggle */}
           <div className="hidden sm:flex items-center gap-2.5 shrink-0">
+            
+            {/* Dark/White Theme Toggle Icon Button */}
+            <button
+              onClick={() => {
+                document.documentElement.classList.toggle('dark');
+              }}
+              className={`p-2 rounded-full border transition-all duration-200 hover:scale-105 ${
+                isHomePageOverImage
+                  ? 'bg-slate-800 text-amber-300 border-slate-700 hover:bg-slate-700'
+                  : 'bg-slate-100 text-slate-800 border-slate-200 hover:bg-slate-200'
+              }`}
+              title="Toggle Light / Dark Theme"
+            >
+              <Sun className="w-4 h-4 hidden dark:block text-amber-400" />
+              <Moon className="w-4 h-4 block dark:hidden text-slate-700" />
+            </button>
+
             <a 
               href={`tel:${COMPANY_INFO.phone}`} 
               className={`text-xs font-bold px-3 py-1.5 rounded-full transition-colors hidden xl:flex items-center gap-1.5 border ${
