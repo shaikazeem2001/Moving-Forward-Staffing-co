@@ -31,9 +31,9 @@ export default function Footer({ setActiveTab, openConsultationModal }) {
           <div className="lg:col-span-2 space-y-4">
             <div className="flex items-center gap-3 cursor-pointer" onClick={() => navLinkClick('home')}>
               <img
-                src="/team/Brand Identity/Logo Family/MFSC LOGO WITH BACKGROUND.PNG"
+                src="/team/Brand Identity/Logo Family/MFSC LOGO WITHOUT BACKGROUND.PNG"
                 alt="Moving Forward Solutions Co. Logo"
-                className="h-14 sm:h-18 w-auto object-contain rounded-2xl drop-shadow-md"
+                className="h-12 sm:h-14 w-auto object-contain drop-shadow-md"
               />
             </div>
 

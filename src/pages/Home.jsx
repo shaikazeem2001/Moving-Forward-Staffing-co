@@ -1,9 +1,11 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, Calendar, Users, Briefcase, Award, TrendingUp, CheckCircle2, ShieldCheck, ChevronRight, ExternalLink, Check, HeartPulse, HardHat, Info, BookOpen, Quote, Target, Building2, Star } from 'lucide-react';
-import { COMPANY_INFO, WHO_WE_SERVE_INDUSTRIES, HOME_PILLARS, ECOSYSTEM_BENEFITS, TESTIMONIALS } from '../data/companyData';
+import { ArrowRight, Calendar, Users, Briefcase, Award, TrendingUp, CheckCircle2, ShieldCheck, ChevronRight, ExternalLink, Check, HeartPulse, HardHat, Info, BookOpen, Quote, Target, Building2, Star, Sparkles, Compass } from 'lucide-react';
+import { COMPANY_INFO, WHO_WE_SERVE_INDUSTRIES, HOME_PILLARS, ECOSYSTEM_BENEFITS, TESTIMONIALS, TEAM_MEMBERS } from '../data/companyData';
 import { SlidingNumber } from '@/components/animate-ui/primitives/texts/sliding-number';
 import InteractiveDashboard from '../components/InteractiveDashboard';
+import Skiper6HoverMembers from '../components/skiper/Skiper6HoverMembers';
+import TeamSection from '../components/TeamSection';
 
 export default function Home({ setActiveTab, openConsultationModal }) {
   return (
@@ -12,135 +14,91 @@ export default function Home({ setActiveTab, openConsultationModal }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -15 }}
       transition={{ duration: 0.4 }}
-      className="space-y-24 pb-20"
+      className="space-y-24 pb-20 text-slate-900 dark:text-white"
     >
       
-      {/* HERO SECTION WITH CRISP BACKGROUND IMAGE & BOTTOM WAVE DESIGN */}
-      <section className="relative -mt-20 pt-28 lg:pt-36 pb-20 lg:pb-28 overflow-hidden bg-slate-900">
+      {/* 1. SHADCN/STUDIO HERO SECTION (MATCHING SCREENSHOT 1 media_1789852974734.png EXACTLY) */}
+      <section className="relative -mt-20 pt-28 sm:pt-36 pb-12 overflow-hidden bg-[#070b14] text-white">
         
-        {/* Crisp Background Image (No Blur) */}
-        <div 
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat pointer-events-none"
-          style={{ backgroundImage: `url('/TLP-Featured-Image-5.jpg')` }}
-        ></div>
+        {/* Subtle Ambient Glow Gradients */}
+        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-emerald-600/15 rounded-full blur-[120px] pointer-events-none"></div>
+        <div className="absolute top-1/3 left-1/4 w-[400px] h-[300px] bg-teal-600/10 rounded-full blur-[100px] pointer-events-none"></div>
 
-        {/* Clean Contrast Overlay so Text & Visual Cards Pop Over Image */}
-        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/75 to-slate-900/60 pointer-events-none"></div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 text-center space-y-6">
+          
+          {/* Headline (Matching Screenshot 1) */}
+          <motion.h1 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white max-w-4xl mx-auto leading-[1.15]"
+          >
+            Meet the <span className="text-gradient-green">Innovators Who Make It</span> All Happen
+          </motion.h1>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          {/* Subtitle (Matching Screenshot 1) */}
+          <motion.p 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="text-slate-300 text-sm sm:text-lg max-w-2xl mx-auto font-semibold leading-relaxed"
+          >
+            A team fueled by passion and purpose solving problems, building ideas, and shaping the future together.
+          </motion.p>
+
+          {/* Studio Centered Action Pill Button (Matching Screenshot 1) */}
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className="pt-2 flex justify-center"
+          >
+            <button
+              onClick={() => setActiveTab('about')}
+              className="px-8 py-3 rounded-full bg-white hover:bg-emerald-50 text-slate-950 font-black text-xs sm:text-sm shadow-2xl transition-all duration-300 hover:scale-105 border border-white/80"
+            >
+              About Us
+            </button>
+          </motion.div>
+
+          {/* GIANT STUDIO WATERMARK TEXT BEHIND TEAM PHOTO (MATCHING SCREENSHOT 1) */}
+          <div className="relative pt-12 sm:pt-16 pb-4 overflow-hidden">
             
-            {/* Left Column: Hero Copy Directly on Image */}
-            <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
-              
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950/90 border border-emerald-500/50 text-xs font-bold text-emerald-200 shadow-lg backdrop-blur-md">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                <span className="flex items-center gap-1 text-white font-extrabold">ESTABLISHED <SlidingNumber value={2025} /></span>
-                <span className="text-emerald-400">•</span>
-                <span className="text-emerald-200 font-bold">Gulf Coast Workforce Partner</span>
-              </div>
-
-              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.15]">
-                Innovative Staffing & <br className="hidden sm:inline" />
-                <span className="text-emerald-400">Workforce Development</span>
-              </h1>
-
-              <p className="text-slate-100 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto lg:mx-0 font-medium drop-shadow">
-                Moving Forward Staffing Company provides talent acquisition, workforce strategy, and training solutions designed to help employers build strong teams while creating meaningful career opportunities for workers.
-              </p>
-
-              {/* Action Buttons */}
-              <div className="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
-                <a
-                  href={COMPANY_INFO.registrationUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-full sm:w-auto px-8 py-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-sm shadow-xl shadow-emerald-950/60 hover:shadow-2xl transition-all duration-300 flex items-center justify-center gap-2 group border border-emerald-500/40"
-                >
-                  <span className="text-white">Join Our Ecosystem</span>
-                  <ArrowRight className="w-4 h-4 text-white group-hover:translate-x-1 transition-transform" />
-                </a>
-
-                <button
-                  onClick={openConsultationModal}
-                  className="w-full sm:w-auto px-7 py-4 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-black text-sm shadow-xl transition-all duration-200 flex items-center justify-center gap-2 hover:scale-105 border border-emerald-500/40"
-                >
-                  <Calendar className="w-4 h-4 text-white" />
-                  <span className="text-white">Book Strategy Consultation</span>
-                </button>
-              </div>
-
-              {/* Verified Badges */}
-              <div className="pt-6 border-t border-slate-700/80 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-xs text-white font-bold">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                  <span className="text-white">Healthcare & Construction Staffing</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                  <span className="text-white">OSHA-Certified & Pre-Screened</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                  <span className="text-white">Alabama & Gulf Coast Region</span>
-                </div>
-              </div>
-
+            <div className="absolute top-6 left-1/2 -translate-x-1/2 text-[90px] sm:text-[160px] lg:text-[220px] font-black text-slate-800/25 tracking-tight uppercase select-none pointer-events-none whitespace-nowrap z-0">
+              Moving Forward
             </div>
 
-            {/* Right Column - Hero Visual Card Over Image */}
-            <div className="lg:col-span-5 relative">
-              <div className="relative rounded-2xl bg-slate-900/90 backdrop-blur-md p-6 border border-emerald-500/40 shadow-2xl space-y-6">
-                
-                <div className="flex items-center justify-between border-b border-slate-800 pb-4">
-                  <div>
-                    <h3 className="text-white font-extrabold text-base">Moving Forward Staffing Co.</h3>
-                    <p className="text-xs text-slate-400 font-bold">Gulf Coast Workforce Solutions</p>
-                  </div>
-                  <span className="px-2.5 py-1 rounded-full bg-emerald-900/80 text-emerald-200 border border-emerald-500/40 text-[10px] inline-flex items-center gap-1 font-bold">
-                    Est. <SlidingNumber value={2025} />
-                  </span>
+            {/* Team Cutout Photo Showcase Container (Matching Screenshot 1) */}
+            <div className="relative z-10 max-w-5xl mx-auto rounded-[36px] overflow-hidden border border-slate-800/80 shadow-2xl bg-gradient-to-t from-slate-950 via-slate-900/60 to-transparent p-2 sm:p-4">
+              <img
+                src="/TLP-Featured-Image-5.jpg"
+                alt="Moving Forward Solutions Co. Team Innovators"
+                className="w-full h-[320px] sm:h-[460px] lg:h-[520px] object-cover object-top rounded-[28px] shadow-2xl"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent opacity-80 pointer-events-none"></div>
+
+              <div className="absolute bottom-6 left-6 right-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-bold text-white z-20">
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                  <span className="font-extrabold text-white">EST. 2025 • Gulf Coast Workforce Partner</span>
                 </div>
 
-                <div className="space-y-4">
-                  <div className="p-4 rounded-xl bg-slate-800/80 border border-emerald-500/30 flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-emerald-700 text-white flex items-center justify-center shrink-0">
-                      <HeartPulse className="w-5 h-5 text-white" />
-                    </div>
-                    <div>
-                      <h4 className="text-xs font-bold text-white">Healthcare Staffing</h4>
-                      <p className="text-[11px] text-slate-300 font-medium mt-0.5">Nurses, CNAs, Med Techs, Patient Care Techs for Long-Term Care & Home Health.</p>
-                    </div>
-                  </div>
-
-                  <div className="p-4 rounded-xl bg-slate-800/80 border border-teal-500/30 flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-emerald-700 text-white flex items-center justify-center shrink-0">
-                      <HardHat className="w-5 h-5 text-white" />
-                    </div>
-                    <div>
-                      <h4 className="text-xs font-bold text-white">Construction & Trades</h4>
-                      <p className="text-[11px] text-slate-300 font-medium mt-0.5">OSHA-certified workers & skilled tradespeople for Gulf Coast job sites.</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-2 text-center">
+                <div className="flex items-center gap-3">
                   <button
-                    onClick={() => setActiveTab('about')}
-                    className="w-full py-3.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-black transition-all duration-200 flex items-center justify-center gap-2 shadow-md hover:scale-105"
+                    onClick={openConsultationModal}
+                    className="px-5 py-2.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs shadow-md transition-all hover:scale-105"
                   >
-                    <span className="text-white">Read Our Founders' Story</span>
-                    <ChevronRight className="w-4 h-4 text-white" />
+                    Schedule Strategy Call
                   </button>
                 </div>
-
               </div>
             </div>
 
           </div>
+
         </div>
 
-        {/* Bottom Border SVG Wave Divider */}
+        {/* Bottom Wave Divider */}
         <div className="absolute bottom-0 left-0 right-0 w-full overflow-hidden leading-none z-30 pointer-events-none">
           <svg
             className="relative block w-full h-12 sm:h-16 lg:h-20 text-white dark:text-[#070b14] transition-colors"
@@ -156,7 +114,7 @@ export default function Home({ setActiveTab, openConsultationModal }) {
 
       </section>
 
-      {/* WHO WE SERVE SECTION */}
+      {/* 2. WHO WE SERVE SECTION */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="text-center space-y-3 max-w-2xl mx-auto">
           <span className="green-pill green-pill-emerald text-[11px]">Core Industry Focus</span>
@@ -173,8 +131,8 @@ export default function Home({ setActiveTab, openConsultationModal }) {
           {/* Healthcare Card */}
           <div className="p-8 rounded-3xl green-card border border-emerald-200 space-y-6 flex flex-col justify-between">
             <div className="space-y-4">
-              <div className="w-14 h-14 rounded-2xl bg-emerald-100 border border-emerald-300 text-emerald-800 flex items-center justify-center font-bold">
-                <HeartPulse className="w-7 h-7 text-emerald-700" />
+              <div className="w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-950 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300 flex items-center justify-center font-bold">
+                <HeartPulse className="w-7 h-7 text-emerald-700 dark:text-emerald-400" />
               </div>
 
               <div>
@@ -186,11 +144,11 @@ export default function Home({ setActiveTab, openConsultationModal }) {
                 We partner with Long-Term Care facilities, assisted living facilities, I/DD providers and home health agencies to provide skilled healthcare professionals who deliver quality patient care. Whether you need nurses, CNAs, med techs, or patient care techs we ensure reliable staffing solutions tailored to your facility's needs.
               </p>
 
-              <div className="space-y-2 pt-2 border-t border-slate-100">
-                <div className="text-[11px] font-bold text-slate-900 uppercase tracking-wider">Professionals Provided:</div>
+              <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <div className="text-[11px] font-bold text-slate-900 dark:text-white uppercase tracking-wider">Professionals Provided:</div>
                 <div className="flex flex-wrap gap-2">
                   {WHO_WE_SERVE_INDUSTRIES[0].roles.map((role, rIdx) => (
-                    <span key={rIdx} className="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-800">
+                    <span key={rIdx} className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-slate-900 border border-emerald-200 dark:border-slate-700 text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">
                       {role}
                     </span>
                   ))}
@@ -212,8 +170,8 @@ export default function Home({ setActiveTab, openConsultationModal }) {
           {/* Construction Card */}
           <div className="p-8 rounded-3xl green-card border border-emerald-200 space-y-6 flex flex-col justify-between">
             <div className="space-y-4">
-              <div className="w-14 h-14 rounded-2xl bg-teal-100 border border-teal-300 text-teal-800 flex items-center justify-center font-bold">
-                <HardHat className="w-7 h-7 text-teal-700" />
+              <div className="w-14 h-14 rounded-2xl bg-teal-100 dark:bg-teal-950 border border-teal-300 dark:border-teal-700 text-teal-800 dark:text-teal-300 flex items-center justify-center font-bold">
+                <HardHat className="w-7 h-7 text-teal-700 dark:text-teal-400" />
               </div>
 
               <div>
@@ -225,11 +183,11 @@ export default function Home({ setActiveTab, openConsultationModal }) {
                 We supply construction companies with skilled tradespeople and general laborers who are OSHA-certified workers to keep projects running smoothly and safely. From short-term labor to long-term placements, we provide dependable staffing to meet your job site demands.
               </p>
 
-              <div className="space-y-2 pt-2 border-t border-slate-100">
-                <div className="text-[11px] font-bold text-slate-900 uppercase tracking-wider">Trades Provided:</div>
+              <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <div className="text-[11px] font-bold text-slate-900 dark:text-white uppercase tracking-wider">Trades Provided:</div>
                 <div className="flex flex-wrap gap-2">
                   {WHO_WE_SERVE_INDUSTRIES[1].roles.map((role, rIdx) => (
-                    <span key={rIdx} className="px-2.5 py-1 rounded-lg bg-teal-50 border border-teal-200 text-[11px] font-semibold text-teal-800">
+                    <span key={rIdx} className="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-slate-900 border border-teal-200 dark:border-slate-700 text-[11px] font-semibold text-teal-800 dark:text-teal-300">
                       {role}
                     </span>
                   ))}
@@ -251,11 +209,11 @@ export default function Home({ setActiveTab, openConsultationModal }) {
         </div>
       </section>
 
-      {/* ABOUT SECTION WITH EXACT INTERACTIVE DASHBOARD AS SHOWN IN PICTURE */}
+      {/* 3. ABOUT SECTION WITH INTERACTIVE DASHBOARD */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           
-          {/* Left Column: About Copy (Matching Screenshot Layout Exactly) */}
+          {/* Left Column: About Copy */}
           <div className="lg:col-span-6 space-y-6">
             <h2 className="text-4xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight">
               About
@@ -266,14 +224,12 @@ export default function Home({ setActiveTab, openConsultationModal }) {
             </p>
 
             <div className="pt-2">
-              <a
-                href={COMPANY_INFO.aboutLearnMoreUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-block px-7 py-3.5 rounded-lg border-2 border-slate-900 bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-black transition-all hover:scale-105 shadow-md"
+              <button
+                onClick={() => setActiveTab('about')}
+                className="inline-block px-7 py-3.5 rounded-lg border-2 border-slate-900 dark:border-slate-700 bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-black transition-all hover:scale-105 shadow-md"
               >
                 <span className="text-white">Learn More</span>
-              </a>
+              </button>
             </div>
           </div>
 
@@ -285,7 +241,10 @@ export default function Home({ setActiveTab, openConsultationModal }) {
         </div>
       </section>
 
-      {/* MISSION & WHY WE STARTED SECTION */}
+      {/* 4. SHADCN/STUDIO TEAM SHOWCASE SECTION (MATCHING SCREENSHOTS 2 & 3 media_1789853027103.png & media_1789852999000.png) */}
+      <TeamSection openConsultationModal={openConsultationModal} />
+
+      {/* 5. MISSION & WHY WE STARTED SECTION */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           
@@ -323,7 +282,7 @@ export default function Home({ setActiveTab, openConsultationModal }) {
                 <p className="text-xs sm:text-sm text-slate-900 dark:text-slate-100 font-bold italic leading-relaxed relative z-10">
                   "We knew there had to be a better way. Instead of watching the void get filled by underqualified workers, we built a solution—a staffing agency that prioritizes expertise, fair compensation, and excellence. Today, we proudly connect healthcare and construction businesses with top-tier professionals, ensuring quality care and craftsmanship every time."
                 </p>
-                <div className="text-[11px] font-extrabold text-emerald-800 pt-1">
+                <div className="text-[11px] font-extrabold text-emerald-800 dark:text-emerald-400 pt-1">
                   — Travis Wells & Ebonee' Wells, Founders
                 </div>
               </div>
@@ -333,7 +292,7 @@ export default function Home({ setActiveTab, openConsultationModal }) {
         </div>
       </section>
 
-      {/* 3 FRAMEWORK PILLARS */}
+      {/* 6. 3 FRAMEWORK PILLARS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="text-center space-y-3 max-w-2xl mx-auto">
           <span className="green-pill green-pill-emerald text-[11px]">Advancement Framework</span>
@@ -356,8 +315,8 @@ export default function Home({ setActiveTab, openConsultationModal }) {
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-medium">{pillar.desc}</p>
               </div>
 
-              <div className="pt-3 border-t border-slate-100">
-                <span className="text-[11px] font-bold text-emerald-700 flex items-center gap-1">
+              <div className="pt-3 border-t border-slate-100 dark:border-slate-800">
+                <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
                   <span>MFSC Framework Pillar #{idx + 1}</span>
                 </span>
               </div>
@@ -366,7 +325,7 @@ export default function Home({ setActiveTab, openConsultationModal }) {
         </div>
       </section>
 
-      {/* DEEP DIVE SECTION: JOIN THE MFSC WORKFORCE ECOSYSTEM (WHITE TEXT & NO AI ICON) */}
+      {/* 7. DEEP DIVE SECTION: JOIN THE MFSC WORKFORCE ECOSYSTEM */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="p-8 sm:p-12 rounded-3xl bg-gradient-to-br from-emerald-900 via-emerald-950 to-teal-950 text-white space-y-8 relative overflow-hidden shadow-2xl">
           
@@ -406,7 +365,6 @@ export default function Home({ setActiveTab, openConsultationModal }) {
             </div>
 
             <div className="lg:col-span-5 text-center">
-              {/* Ecosystem Community (NO AI ICON, PURE WHITE TEXT) */}
               <div className="p-8 rounded-3xl bg-emerald-950/90 border border-emerald-600/80 space-y-4 shadow-2xl">
                 <div className="w-16 h-16 rounded-2xl bg-emerald-800/80 border border-emerald-600 text-white mx-auto flex items-center justify-center">
                   <Building2 className="w-8 h-8 text-white" />
@@ -423,7 +381,7 @@ export default function Home({ setActiveTab, openConsultationModal }) {
         </div>
       </section>
 
-      {/* TESTIMONIALS */}
+      {/* 8. TESTIMONIALS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="text-center space-y-2">
           <span className="green-pill green-pill-emerald text-[11px]">Partner Feedback</span>
@@ -442,7 +400,7 @@ export default function Home({ setActiveTab, openConsultationModal }) {
                 <p className="text-xs text-slate-700 dark:text-slate-200 italic leading-relaxed font-medium">"{t.text}"</p>
               </div>
 
-              <div className="pt-4 border-t border-slate-100">
+              <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
                 <div className="font-extrabold text-sm text-slate-900 dark:text-white">{t.name}</div>
                 <div className="text-[11px] text-emerald-700 dark:text-emerald-400 font-bold">{t.role}</div>
               </div>
@@ -451,7 +409,7 @@ export default function Home({ setActiveTab, openConsultationModal }) {
         </div>
       </section>
 
-      {/* FINAL CONVERTING CTA BANNER */}
+      {/* 9. FINAL CONVERTING CTA BANNER */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="p-10 sm:p-14 rounded-3xl bg-gradient-to-r from-emerald-700 via-teal-800 to-emerald-950 text-center space-y-6 shadow-2xl relative overflow-hidden text-white">
           <div className="absolute -top-12 -right-12 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
