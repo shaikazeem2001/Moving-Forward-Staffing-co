@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Calendar as CalendarIcon, Clock, User, Mail, Phone, Building, CheckCircle2, ShieldCheck, Sparkles, ArrowRight, Lock } from 'lucide-react';
+import { X, Calendar as CalendarIcon, Clock, User, Mail, Phone, Building, CheckCircle2, ShieldCheck, ArrowRight, Lock } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { COMPANY_INFO } from '../data/companyData';
 import AppleCalendar from './AppleCalendar';

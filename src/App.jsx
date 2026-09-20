@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
+import SmoothScroll from './components/SmoothScroll';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ConsultationModal from './components/ConsultationModal';
@@ -11,13 +12,16 @@ import IndividualServices from './pages/IndividualServices';
 import JobBoard from './pages/JobBoard';
 import ScheduleConsultation from './pages/ScheduleConsultation';
 import Contact from './pages/Contact';
+import SkiperFooterCTA from './components/skiper/SkiperFooterCTA';
+import Skiper39 from './components/skiper/Skiper39CrowdCanvas';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('home');
   const [isConsultationModalOpen, setIsConsultationModalOpen] = useState(false);
 
   const openConsultationModal = () => {
-    setIsConsultationModalOpen(true);
+    setActiveTab('contact');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const closeConsultationModal = () => {
@@ -25,7 +29,8 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#070b14] text-slate-900 dark:text-white flex flex-col font-sans selection:bg-emerald-600 selection:text-white transition-colors duration-300">
+    <SmoothScroll>
+      <div className="min-h-screen bg-white dark:bg-[#070b14] text-slate-900 dark:text-white flex flex-col font-sans selection:bg-emerald-600 selection:text-white transition-colors duration-300">
       
       {/* Navbar */}
       <Navbar
@@ -56,6 +61,7 @@ export default function App() {
           {activeTab === 'business-services' && (
             <BusinessServices
               key="business-services"
+              setActiveTab={setActiveTab}
               openConsultationModal={openConsultationModal}
             />
           )}
@@ -85,6 +91,15 @@ export default function App() {
         </AnimatePresence>
       </main>
 
+      {/* Skiper UI Footer CTA Marquee Asset */}
+      <SkiperFooterCTA
+        openConsultationModal={openConsultationModal}
+        setActiveTab={setActiveTab}
+      />
+
+      {/* Skiper39 Crowd Canvas Animation */}
+      <Skiper39 />
+
       {/* Footer */}
       <Footer
         setActiveTab={setActiveTab}
@@ -98,5 +113,6 @@ export default function App() {
       />
 
     </div>
+    </SmoothScroll>
   );
 }

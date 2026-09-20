@@ -1,8 +1,12 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Target, Compass, Award, ShieldCheck, Users, MapPin, Phone, Mail, ArrowRight, CheckCircle2, Sparkles, Building2, ExternalLink, Briefcase } from 'lucide-react';
+import { Target, Compass, Award, ShieldCheck, Users, MapPin, Phone, Mail, ArrowRight, CheckCircle2, Building2, ExternalLink, Briefcase } from 'lucide-react';
 import { COMPANY_INFO } from '../data/companyData';
 import TeamSection from '../components/TeamSection';
+import Spotlight from '../components/ui/spotlight';
+import BlurFade from '../components/ui/blur-fade';
+import ShimmerButton from '../components/ui/shimmer-button';
+import { CardContainer, CardBody, CardItem } from '../components/ui/3d-card';
 
 export default function About({ openConsultationModal, setActiveTab }) {
   return (
@@ -15,27 +19,30 @@ export default function About({ openConsultationModal, setActiveTab }) {
     >
       
       {/* Page Header */}
-      <section className="relative pt-12 pb-14 text-center overflow-hidden">
-        <div className="max-w-4xl mx-auto px-4 relative z-10 space-y-4">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-100 dark:bg-emerald-950 border border-emerald-300 dark:border-emerald-700 text-xs font-black text-emerald-900 dark:text-emerald-200 shadow-sm">
-            <Building2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
-            <span>About Moving Forward Solutions Co.</span>
+      <section className="relative pt-32 sm:pt-40 lg:pt-44 pb-14 text-center overflow-hidden">
+        <Spotlight className="-top-40 left-0 md:left-60 md:-top-20 pointer-events-none" fill="emerald" />
+        <BlurFade delay={0.1}>
+          <div className="max-w-4xl mx-auto px-4 relative z-10 space-y-4">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-100 dark:bg-emerald-950 border border-emerald-300 dark:border-emerald-700 text-xs font-black text-emerald-900 dark:text-emerald-200 shadow-sm">
+              <Building2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+              <span>About Moving Forward Solutions Co.</span>
+            </div>
+
+            <h1 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight">
+              Connecting People, Talent & <br />
+              <span className="text-gradient-green">Workforce Opportunity</span>
+            </h1>
+
+            <p className="text-slate-800 dark:text-slate-200 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto font-semibold">
+              Established in 2025, Moving Forward Solutions Co. aims to be a leader in providing highly trained professionals to job sites and facilities along the Gulf Coast.
+            </p>
+
+            <p className="text-xs font-bold text-emerald-700 dark:text-emerald-400 flex items-center justify-center gap-1.5">
+              <MapPin className="w-3.5 h-3.5" />
+              <span>Headquarters: {COMPANY_INFO.fullAddress}</span>
+            </p>
           </div>
-
-          <h1 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight">
-            Connecting People, Talent & <br />
-            <span className="text-gradient-green">Workforce Opportunity</span>
-          </h1>
-
-          <p className="text-slate-800 dark:text-slate-200 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto font-semibold">
-            Established in 2025, Moving Forward Solutions Co. aims to be a leader in providing highly trained professionals to job sites and facilities along the Gulf Coast.
-          </p>
-
-          <p className="text-xs font-bold text-emerald-700 dark:text-emerald-400 flex items-center justify-center gap-1.5">
-            <MapPin className="w-3.5 h-3.5" />
-            <span>Headquarters: {COMPANY_INFO.fullAddress}</span>
-          </p>
-        </div>
+        </BlurFade>
       </section>
 
       {/* Mission & Vision Cards */}
@@ -73,6 +80,87 @@ export default function About({ openConsultationModal, setActiveTab }) {
         </div>
       </section>
 
+      {/* Executive Leadership Team Group Photo Hero Banner */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="p-8 sm:p-12 rounded-[36px] bg-gradient-to-br from-slate-900 via-slate-950 to-emerald-950 text-white border border-emerald-500/30 shadow-2xl relative overflow-hidden"
+        >
+          {/* Subtle Ambient Lighting */}
+          <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-600/15 rounded-full blur-[140px] pointer-events-none"></div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10">
+            
+            {/* Left Column: Team Group Photo */}
+            <div className="lg:col-span-6 relative">
+              <motion.div
+                whileHover={{ scale: 1.02 }}
+                className="relative rounded-3xl overflow-hidden border-2 border-emerald-400/40 shadow-2xl bg-slate-900 group"
+              >
+                <img
+                  src="/team/Brand Identity/Team Headshots/1 (1).PNG"
+                  alt="Moving Forward Solutions Co. Executive Leadership Team"
+                  className="w-full h-[340px] sm:h-[420px] object-cover object-top group-hover:scale-105 transition-transform duration-700"
+                  onError={(e) => {
+                    e.target.style.display = 'none';
+                  }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                <div className="absolute bottom-4 left-4 right-4 text-white">
+                  <span className="px-3 py-1 rounded-full bg-emerald-700/90 text-[10px] font-black uppercase text-white inline-block mb-1 shadow-md">
+                    Executive Leadership
+                  </span>
+                  <div className="text-base font-black text-white">Moving Forward Solutions Co.</div>
+                  <div className="text-xs text-emerald-300 font-bold">Mobile, AL • Gulf Coast Workforce Pioneers</div>
+                </div>
+              </motion.div>
+            </div>
+
+            {/* Right Column: Leadership Vision & Story */}
+            <div className="lg:col-span-6 space-y-6 text-left">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-900/80 border border-emerald-500/40 text-emerald-300 text-xs font-black uppercase tracking-wider">
+                <Users className="w-4 h-4 text-emerald-400" />
+                <span>Our Leadership Story</span>
+              </div>
+
+              <h2 className="text-3xl sm:text-4xl font-black text-white leading-tight tracking-tight">
+                Driven by Purpose, <br />
+                <span className="text-emerald-400">Dedicated to People.</span>
+              </h2>
+
+              <p className="text-slate-300 text-sm sm:text-base font-semibold leading-relaxed">
+                Founded by Travis Wells & Ebonee' Wells, Moving Forward Solutions Co. brings together a dedicated team of healthcare staffing specialists and construction placement experts. We bridge the gap between talented workers and high-demand industries along the Gulf Coast.
+              </p>
+
+              {/* Highlights */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div className="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 text-xs font-bold text-slate-200 flex items-center gap-2.5">
+                  <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span>Healthcare & Nursing Excellence</span>
+                </div>
+                <div className="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 text-xs font-bold text-slate-200 flex items-center gap-2.5">
+                  <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span>OSHA Vetted Construction Trades</span>
+                </div>
+              </div>
+
+              <div className="pt-2">
+                <button
+                  onClick={openConsultationModal}
+                  className="px-8 py-4 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-wider shadow-xl shadow-emerald-900/40 hover:scale-105 transition-all cursor-pointer border border-emerald-400/30 flex items-center gap-2"
+                >
+                  <span>Connect With Our Leadership</span>
+                </button>
+              </div>
+
+            </div>
+
+          </div>
+        </motion.div>
+      </section>
+
       {/* Meet The Team Section - Interactive Design Cards */}
       <TeamSection openConsultationModal={openConsultationModal} />
 
@@ -80,7 +168,6 @@ export default function About({ openConsultationModal, setActiveTab }) {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="p-8 sm:p-12 rounded-3xl green-card border border-emerald-200 space-y-6 text-center shadow-xl">
           <span className="green-pill green-pill-emerald text-[11px]">
-            <Sparkles className="w-3.5 h-3.5" />
             <span>Join Our Workforce Ecosystem</span>
           </span>
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Phone, Mail, MapPin, Send, MessageSquare, Building2, ExternalLink, Sparkles, UserCheck, Briefcase, Calendar as CalendarIcon, ArrowRight } from 'lucide-react';
+import { Phone, Mail, MapPin, Send, MessageSquare, Building2, ExternalLink, UserCheck, Briefcase, Calendar as CalendarIcon, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { FacebookIcon, InstagramIcon, LinkedinIcon } from '../components/SocialIcons';
 import { COMPANY_INFO } from '../data/companyData';
 import AppleCalendar from '../components/AppleCalendar';
@@ -12,7 +12,7 @@ export default function Contact({ openConsultationModal }) {
     <div className="space-y-16 pb-20 text-black">
       
       {/* Header */}
-      <section className="relative pt-12 pb-8 text-center overflow-hidden">
+      <section className="relative pt-32 sm:pt-40 lg:pt-44 pb-8 text-center overflow-hidden">
         <div className="max-w-4xl mx-auto px-4 relative z-10 space-y-4">
           <span className="green-pill green-pill-emerald text-[11px]">
             <MessageSquare className="w-3.5 h-3.5" />
@@ -96,83 +96,94 @@ export default function Contact({ openConsultationModal }) {
         </div>
       </section>
 
-      {/* 3 DISTINCT ENGAGEMENT CARDS */}
+      {/* 3 DISTINCT ENGAGEMENT CARDS (PICTURE 1 DESIGN STYLE) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="p-8 sm:p-12 rounded-[36px] bg-[#123324] text-white shadow-2xl space-y-8 border border-emerald-900/40">
           
-          {/* Card 1: Employer Inquiry */}
-          <div className="p-7 rounded-3xl green-card border border-emerald-200 flex flex-col justify-between space-y-6">
-            <div className="space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-100 border border-emerald-300 text-emerald-800 flex items-center justify-center font-bold">
-                <Building2 className="w-6 h-6 text-emerald-700" />
-              </div>
-              <h3 className="text-xl font-black text-black">For Employers & Facilities</h3>
-              <p className="text-xs text-black leading-relaxed font-semibold">
-                Looking for skilled healthcare professionals or OSHA-certified construction workers? Fill out your inquiry form, and we'll tailor a staffing solution that fits your facility's needs.
-              </p>
-            </div>
-
-            <div className="pt-2">
-              <a
-                href={COMPANY_INFO.inquiryUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="w-full py-3.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs shadow-md flex items-center justify-center gap-2 transition-all duration-200 hover:scale-105"
-              >
-                <span className="text-white">INQUIRE</span>
-                <ExternalLink className="w-3.5 h-3.5 text-white" />
-              </a>
-            </div>
+          <div className="text-center space-y-2 max-w-2xl mx-auto">
+            <span className="px-4 py-1.5 rounded-full bg-emerald-900/90 text-emerald-200 font-extrabold text-xs uppercase tracking-wider border border-emerald-600/50 inline-block">
+              Engagement Pathways
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-black text-white">How Can We Help You Move Forward?</h2>
           </div>
 
-          {/* Card 2: Job Applicant */}
-          <div className="p-7 rounded-3xl green-card border border-emerald-200 flex flex-col justify-between space-y-6">
-            <div className="space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-teal-100 border border-teal-300 text-teal-800 flex items-center justify-center font-bold">
-                <UserCheck className="w-6 h-6 text-teal-700" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            {/* Card 1: Employer Inquiry (Gradient Card with Hover Enlarge Animation) */}
+            <div className="p-7 rounded-3xl bg-gradient-to-br from-white via-emerald-50/70 to-emerald-100/60 dark:from-slate-900 dark:via-slate-800 dark:to-emerald-950 text-slate-900 dark:text-white border border-emerald-200/80 dark:border-emerald-800/60 flex flex-col justify-between space-y-6 shadow-xl hover:scale-105 hover:shadow-2xl hover:border-emerald-400 transition-all duration-300 transform cursor-pointer">
+              <div className="space-y-3">
+                <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300 flex items-center justify-center font-bold">
+                  <Building2 className="w-6 h-6 text-emerald-700 dark:text-emerald-400" />
+                </div>
+                <h3 className="text-xl font-black text-slate-900 dark:text-white">For Employers & Facilities</h3>
+                <p className="text-xs text-slate-600 dark:text-slate-200 leading-relaxed font-semibold">
+                  Looking for skilled healthcare professionals or OSHA-certified construction workers? Fill out your inquiry form, and we'll tailor a staffing solution that fits your facility's needs.
+                </p>
               </div>
-              <h3 className="text-xl font-black text-black">For Job Seekers & Candidates</h3>
-              <p className="text-xs text-black leading-relaxed font-semibold">
-                Ready for the next step in your healthcare or construction career? Join our workforce ecosystem! Submit your application today to connect with top job opportunities.
-              </p>
-            </div>
 
-            <div className="pt-2">
-              <a
-                href={COMPANY_INFO.zohoRecruitUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="w-full py-3.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs shadow-md flex items-center justify-center gap-2 transition-all duration-200 hover:scale-105"
-              >
-                <span className="text-white">APPLY VIA ZOHO RECRUIT</span>
-                <ExternalLink className="w-3.5 h-3.5 text-white" />
-              </a>
-            </div>
-          </div>
-
-          {/* Card 3: Ecosystem Registration */}
-          <div className="p-7 rounded-3xl green-card border border-emerald-200 flex flex-col justify-between space-y-6">
-            <div className="space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-100 border border-emerald-300 text-emerald-800 flex items-center justify-center font-bold">
-                <Sparkles className="w-6 h-6 text-emerald-700" />
+              <div className="pt-2">
+                <a
+                  href={COMPANY_INFO.inquiryUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-full py-3.5 rounded-full bg-[#123324] hover:bg-emerald-900 text-white font-black text-xs shadow-md flex items-center justify-center gap-2 transition-all duration-200 hover:scale-105"
+                >
+                  <span className="text-white">INQUIRE NOW</span>
+                  <ExternalLink className="w-3.5 h-3.5 text-white" />
+                </a>
               </div>
-              <h3 className="text-xl font-black text-black">Join the MFSC Ecosystem</h3>
-              <p className="text-xs text-black leading-relaxed font-semibold">
-                Ready to join the MFSC Workforce Ecosystem? Submit the registration form that aligns with how you'll engage in the ecosystem.
-              </p>
             </div>
 
-            <div className="pt-2">
-              <a
-                href={COMPANY_INFO.registrationUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="w-full py-3.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs shadow-md flex items-center justify-center gap-2 transition-all duration-200 hover:scale-105"
-              >
-                <span className="text-white">SIGN UP FOR ECOSYSTEM</span>
-                <ExternalLink className="w-3.5 h-3.5 text-white" />
-              </a>
+            {/* Card 2: Job Applicant (Gradient Card with Hover Enlarge Animation) */}
+            <div className="p-7 rounded-3xl bg-gradient-to-br from-white via-emerald-50/70 to-emerald-100/60 dark:from-slate-900 dark:via-slate-800 dark:to-emerald-950 text-slate-900 dark:text-white border border-emerald-200/80 dark:border-emerald-800/60 flex flex-col justify-between space-y-6 shadow-xl hover:scale-105 hover:shadow-2xl hover:border-emerald-400 transition-all duration-300 transform cursor-pointer">
+              <div className="space-y-3">
+                <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300 flex items-center justify-center font-bold">
+                  <UserCheck className="w-6 h-6 text-emerald-700 dark:text-emerald-400" />
+                </div>
+                <h3 className="text-xl font-black text-slate-900 dark:text-white">For Job Seekers & Candidates</h3>
+                <p className="text-xs text-slate-600 dark:text-slate-200 leading-relaxed font-semibold">
+                  Ready for the next step in your healthcare or construction career? Join our workforce ecosystem! Submit your application today to connect with top job opportunities.
+                </p>
+              </div>
+
+              <div className="pt-2">
+                <a
+                  href={COMPANY_INFO.zohoRecruitUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-full py-3.5 rounded-full bg-[#123324] hover:bg-emerald-900 text-white font-black text-xs shadow-md flex items-center justify-center gap-2 transition-all duration-200 hover:scale-105"
+                >
+                  <span className="text-white">APPLY VIA ZOHO RECRUIT</span>
+                  <ExternalLink className="w-3.5 h-3.5 text-white" />
+                </a>
+              </div>
             </div>
+
+            {/* Card 3: Ecosystem Registration (Gradient Card with Hover Enlarge Animation) */}
+            <div className="p-7 rounded-3xl bg-gradient-to-br from-white via-emerald-50/70 to-emerald-100/60 dark:from-slate-900 dark:via-slate-800 dark:to-emerald-950 text-slate-900 dark:text-white border border-emerald-200/80 dark:border-emerald-800/60 flex flex-col justify-between space-y-6 shadow-xl hover:scale-105 hover:shadow-2xl hover:border-emerald-400 transition-all duration-300 transform cursor-pointer">
+              <div className="space-y-3">
+                <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300 flex items-center justify-center font-bold">
+                  <CheckCircle2 className="w-6 h-6 text-emerald-700 dark:text-emerald-400" />
+                </div>
+                <h3 className="text-xl font-black text-slate-900 dark:text-white">Join the MFSC Ecosystem</h3>
+                <p className="text-xs text-slate-600 dark:text-slate-200 leading-relaxed font-semibold">
+                  Ready to join the MFSC Workforce Ecosystem? Submit the registration form that aligns with how you'll engage in the ecosystem.
+                </p>
+              </div>
+
+              <div className="pt-2">
+                <a
+                  href={COMPANY_INFO.registrationUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-full py-3.5 rounded-full bg-[#123324] hover:bg-emerald-900 text-white font-black text-xs shadow-md flex items-center justify-center gap-2 transition-all duration-200 hover:scale-105"
+                >
+                  <span className="text-white">SIGN UP FOR ECOSYSTEM</span>
+                  <ExternalLink className="w-3.5 h-3.5 text-white" />
+                </a>
+              </div>
+            </div>
+
           </div>
 
         </div>
@@ -182,40 +193,59 @@ export default function Contact({ openConsultationModal }) {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
           
-          {/* Left Column: Direct Info Cards */}
+          {/* Left Column: Mockup Picture Card + Direct Info Cards */}
           <div className="lg:col-span-5 space-y-6">
             
-            <div className="p-8 rounded-3xl green-card border border-emerald-200 space-y-6">
-              <h2 className="text-xl font-black text-black">Headquarters Contact Info</h2>
+            {/* Mockup Picture Showcase Card */}
+            <div className="rounded-[32px] overflow-hidden border-4 border-white dark:border-slate-800 shadow-2xl relative group bg-[#123324]">
+              <img
+                src="/extra-images/Gemini_Generated_Image_v4hddev4hddev4hd.jpeg"
+                alt="Moving Forward Staffing Co. Executive Headquarters Mockup"
+                className="w-full h-[240px] sm:h-[280px] object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#123324] via-[#123324]/30 to-transparent flex flex-col justify-end p-6 text-white pointer-events-none">
+                <span className="px-3 py-1 rounded-full bg-emerald-600 text-[10px] font-black uppercase text-white inline-block mb-1.5 shadow-md w-fit">
+                  Executive Operations
+                </span>
+                <div className="text-xl font-black text-white tracking-tight">Mobile, AL Headquarters Desk</div>
+                <div className="text-xs text-emerald-200 font-semibold mt-0.5">Dedicated Client Services & Rapid Workforce Support</div>
+              </div>
+            </div>
+
+            <div className="p-8 sm:p-10 rounded-[32px] bg-[#123324] text-white space-y-6 shadow-2xl border border-emerald-900/40">
+              <h2 className="text-2xl font-black text-white">Headquarters Contact Info</h2>
               
-              <div className="space-y-4 text-xs font-semibold text-black">
+              <div className="space-y-4 text-xs font-semibold">
                 
-                <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200">
-                  <MapPin className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
+                {/* Gradient Info Box 1 */}
+                <div className="flex items-start gap-4 p-5 rounded-2xl bg-gradient-to-br from-white via-emerald-50/50 to-emerald-100/40 text-slate-900 border border-emerald-100 shadow-md hover:scale-105 hover:shadow-lg transition-all duration-300 transform cursor-pointer">
+                  <MapPin className="w-6 h-6 text-emerald-700 shrink-0 mt-0.5" />
                   <div>
-                    <div className="font-black text-black text-sm">Office Location</div>
-                    <div className="text-black mt-0.5 font-medium">{COMPANY_INFO.fullAddress}</div>
+                    <div className="font-black text-slate-900 text-sm">Office Location</div>
+                    <div className="text-slate-600 mt-0.5 font-semibold">{COMPANY_INFO.fullAddress}</div>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200">
-                  <Phone className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
+                {/* Gradient Info Box 2 */}
+                <div className="flex items-start gap-4 p-5 rounded-2xl bg-gradient-to-br from-white via-emerald-50/50 to-emerald-100/40 text-slate-900 border border-emerald-100 shadow-md hover:scale-105 hover:shadow-lg transition-all duration-300 transform cursor-pointer">
+                  <Phone className="w-6 h-6 text-emerald-700 shrink-0 mt-0.5" />
                   <div>
-                    <div className="font-black text-black text-sm">Phone Numbers</div>
-                    <a href={`tel:${COMPANY_INFO.phone}`} className="text-emerald-800 font-black block hover:underline mt-0.5">
+                    <div className="font-black text-slate-900 text-sm">Phone Numbers</div>
+                    <a href={`tel:${COMPANY_INFO.phone}`} className="text-emerald-800 font-black block hover:underline mt-0.5 text-sm">
                       {COMPANY_INFO.phone} (Primary)
                     </a>
-                    <a href={`tel:${COMPANY_INFO.altPhone}`} className="text-black block hover:underline font-semibold">
+                    <a href={`tel:${COMPANY_INFO.altPhone}`} className="text-slate-600 block hover:underline font-semibold mt-0.5">
                       {COMPANY_INFO.altPhone} (Office Line)
                     </a>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200">
-                  <Mail className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
+                {/* Gradient Info Box 3 */}
+                <div className="flex items-start gap-4 p-5 rounded-2xl bg-gradient-to-br from-white via-emerald-50/50 to-emerald-100/40 text-slate-900 border border-emerald-100 shadow-md hover:scale-105 hover:shadow-lg transition-all duration-300 transform cursor-pointer">
+                  <Mail className="w-6 h-6 text-emerald-700 shrink-0 mt-0.5" />
                   <div>
-                    <div className="font-black text-black text-sm">Email Communications</div>
-                    <a href={`mailto:${COMPANY_INFO.email}`} className="text-emerald-800 font-black block hover:underline mt-0.5">
+                    <div className="font-black text-slate-900 text-sm">Email Communications</div>
+                    <a href={`mailto:${COMPANY_INFO.email}`} className="text-emerald-800 font-black block hover:underline mt-0.5 text-sm">
                       {COMPANY_INFO.email}
                     </a>
                   </div>
@@ -224,14 +254,14 @@ export default function Contact({ openConsultationModal }) {
               </div>
 
               {/* Social Connections */}
-              <div className="pt-4 border-t border-slate-200">
-                <div className="text-xs font-black text-black mb-3">Connect On Social Media</div>
+              <div className="pt-4 border-t border-emerald-800/60">
+                <div className="text-xs font-bold text-emerald-200 mb-3 uppercase tracking-wider">Connect On Social Media</div>
                 <div className="flex items-center gap-3">
                   <a
                     href={COMPANY_INFO.socials.linkedin}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex-1 py-3 rounded-full bg-emerald-50 border border-emerald-200 hover:border-emerald-500 text-black text-xs font-black flex items-center justify-center gap-2 transition-colors"
+                    className="flex-1 py-3 rounded-full bg-white text-slate-900 hover:bg-slate-100 text-xs font-black flex items-center justify-center gap-2 transition-all shadow-md"
                   >
                     <LinkedinIcon className="w-4 h-4 text-blue-600" />
                     <span>LinkedIn</span>
@@ -240,7 +270,7 @@ export default function Contact({ openConsultationModal }) {
                     href={COMPANY_INFO.socials.facebook}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex-1 py-3 rounded-full bg-emerald-50 border border-emerald-200 hover:border-emerald-500 text-black text-xs font-black flex items-center justify-center gap-2 transition-colors"
+                    className="flex-1 py-3 rounded-full bg-white text-slate-900 hover:bg-slate-100 text-xs font-black flex items-center justify-center gap-2 transition-all shadow-md"
                   >
                     <FacebookIcon className="w-4 h-4 text-blue-600" />
                     <span>Facebook</span>
@@ -249,7 +279,7 @@ export default function Contact({ openConsultationModal }) {
                     href={COMPANY_INFO.socials.instagram}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex-1 py-3 rounded-full bg-emerald-50 border border-emerald-200 hover:border-emerald-500 text-black text-xs font-black flex items-center justify-center gap-2 transition-colors"
+                    className="flex-1 py-3 rounded-full bg-white text-slate-900 hover:bg-slate-100 text-xs font-black flex items-center justify-center gap-2 transition-all shadow-md"
                   >
                     <InstagramIcon className="w-4 h-4 text-pink-600" />
                     <span>Instagram</span>

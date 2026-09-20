@@ -60,65 +60,38 @@ export const TEAM_MEMBERS = [
   {
     name: "Travis Wells",
     role: "Founder / Owner",
-    image: "/team/Brand Identity/Team Headshots/1 (1).PNG",
+    image: "/team/Brand Identity/Team Headshots/Travis Wells.PNG",
     initials: "TW",
     color: "from-blue-600 to-indigo-700",
-    bgColor: "bg-emerald-100",
+    bgColor: "bg-[#f4a2b3]",
     bio: "Co-Founder of MFSC. Inspired by firsthand experience with skilled construction labor, driving fair wages, worker recognition, and high-craftsmanship job site staffing."
   },
   {
     name: "Ebonee Wells",
     role: "Co-Founder & COO",
-    image: "/team/Brand Identity/Team Headshots/2 (1).PNG",
+    image: "/team/Brand Identity/Team Headshots/Ebonee Wells.PNG",
     initials: "EW",
     color: "from-emerald-600 to-teal-700",
-    bgColor: "bg-sky-100",
+    bgColor: "bg-[#bde0fe]",
     bio: "Co-Founder of MFSC. Leveraging a healthcare nursing background to ensure rigorous candidate training, patient safety, and operational staffing excellence."
   },
   {
     name: "Dorianna Cochran",
-    role: "Workforce Operations & Logistics Manager",
-    image: "/team/Brand Identity/Team Headshots/3 (2).PNG",
+    role: "Workforce Operations and Logistics Manager",
+    image: "/team/Brand Identity/Team Headshots/Dorianna Cochran.PNG",
     initials: "DC",
     color: "from-purple-600 to-indigo-600",
-    bgColor: "bg-purple-100",
+    bgColor: "bg-[#ede0d4]",
     bio: "Managing candidate logistics, onboarding alignment, and regional talent deployment along the Gulf Coast."
   },
   {
     name: "Jamiea Porter",
     role: "Talent Acquisition Specialist",
-    image: "/team/Brand Identity/Team Headshots/4 (1).PNG",
+    image: "/team/Brand Identity/Team Headshots/Jamiea Porter.PNG",
     initials: "JP",
     color: "from-amber-600 to-orange-600",
-    bgColor: "bg-amber-100",
+    bgColor: "bg-[#fde047]",
     bio: "Headhunting high-performance healthcare and construction professionals and conducting thorough candidate screenings."
-  },
-  {
-    name: "Jacretia Porter",
-    role: "Program Coordinator",
-    image: "/team/Brand Identity/Team Headshots/5 (1).PNG",
-    initials: "JP",
-    color: "from-rose-600 to-pink-600",
-    bgColor: "bg-pink-100",
-    bio: "Coordinating client workforce development programs and community ecosystem initiatives across Alabama."
-  },
-  {
-    name: "Marcus Vance",
-    role: "Senior Recruiter",
-    image: "/team/Brand Identity/Team Headshots/6 (1).PNG",
-    initials: "MV",
-    color: "from-teal-600 to-emerald-600",
-    bgColor: "bg-teal-100",
-    bio: "Specializing in skilled trades, OSHA-certified candidate vetting, and regional industrial account placement."
-  },
-  {
-    name: "Sarah Jenkins",
-    role: "Healthcare Placement Specialist",
-    image: "/team/Brand Identity/Team Headshots/7 (1).PNG",
-    initials: "SJ",
-    color: "from-cyan-600 to-blue-600",
-    bgColor: "bg-cyan-100",
-    bio: "Aligning long-term care facilities, home health agencies, and I/DD providers with top nursing talent."
   }
 ];
 

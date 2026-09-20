@@ -1,197 +1,176 @@
-import React, { useState } from 'react';
-import { Plus, TrendingUp, CheckCircle, Award, Sparkles, RefreshCw } from 'lucide-react';
+import React, { useEffect, useRef } from 'react';
 
 export default function InteractiveDashboard() {
-  const [retentionRate, setRetentionRate] = useState(85);
-  const [placementsCount, setPlacementsCount] = useState(75);
-  const [investmentMetric, setInvestmentMetric] = useState(3456);
-  const [activeSegment, setActiveSegment] = useState(0);
-  const [boosted, setBoosted] = useState(false);
+  const canvasRef = useRef(null);
 
-  const handlePlusClick = () => {
-    setBoosted(!boosted);
-    if (!boosted) {
-      setRetentionRate(92);
-      setPlacementsCount(88);
-      setInvestmentMetric(4820);
-    } else {
-      setRetentionRate(85);
-      setPlacementsCount(75);
-      setInvestmentMetric(3456);
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let animationFrameId;
+    let width = (canvas.width = canvas.parentElement?.offsetWidth || window.innerWidth);
+    let height = (canvas.height = canvas.parentElement?.offsetHeight || 450);
+
+    const handleResize = () => {
+      if (canvas && canvas.parentElement) {
+        width = canvas.width = canvas.parentElement.offsetWidth || window.innerWidth;
+        height = canvas.height = canvas.parentElement.offsetHeight || 450;
+      }
+    };
+    window.addEventListener('resize', handleResize);
+
+    // Mouse position tracking
+    let mouse = { x: width / 2, y: height / 2, active: false };
+    const handleMouseMove = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      mouse.x = e.clientX - rect.left;
+      mouse.y = e.clientY - rect.top;
+      mouse.active = true;
+    };
+    const handleMouseLeave = () => {
+      mouse.active = false;
+    };
+
+    const parent = canvas.parentElement;
+    if (parent) {
+      parent.addEventListener('mousemove', handleMouseMove);
+      parent.addEventListener('mouseleave', handleMouseLeave);
     }
-  };
+
+    // Colors palette matching Moving Forward brand
+    const colors = ['#047857', '#059669', '#10b981', '#0d9488', '#14b8a6'];
+
+    // Generate 75 interconnected Bezier strand lines
+    const strandCount = 75;
+    const strands = [];
+    for (let i = 0; i < strandCount; i++) {
+      strands.push({
+        topX: (width / (strandCount + 1)) * (i + 1),
+        bottomX: (width / (strandCount + 1)) * (i + 1) + (Math.random() * 60 - 30),
+        color: colors[i % colors.length],
+        width: Math.random() * 1.5 + 0.8,
+        speed: Math.random() * 0.015 + 0.005,
+        offset: Math.random() * Math.PI * 2,
+        amplitude: Math.random() * 25 + 15,
+      });
+    }
+
+    // 80 Bottom particle nodes
+    const particleCount = 80;
+    const particles = [];
+    for (let i = 0; i < particleCount; i++) {
+      particles.push({
+        x: (width / (particleCount + 1)) * (i + 1),
+        y: height - 40 + Math.random() * 20,
+        radius: Math.random() * 2.5 + 1.5,
+        color: colors[i % colors.length],
+        offset: Math.random() * Math.PI * 2,
+      });
+    }
+
+    let time = 0;
+
+    const render = () => {
+      time += 0.015;
+      ctx.clearRect(0, 0, width, height);
+
+      // Draw strands
+      strands.forEach((s, idx) => {
+        const topY = 10;
+        const bottomY = height - 20;
+
+        // Wave dynamics
+        const wave = Math.sin(time * s.speed * 60 + s.offset) * s.amplitude;
+        let cp1x = s.topX + wave;
+        let cp1y = height * 0.35;
+        let cp2x = s.bottomX - wave;
+        let cp2y = height * 0.7;
+
+        // Interactive mouse distortion & glow
+        let dist = 1000;
+        if (mouse.active) {
+          const midX = (s.topX + s.bottomX) / 2;
+          const midY = height / 2;
+          const dx = mouse.x - midX;
+          const dy = mouse.y - midY;
+          dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < 180) {
+            const pull = (1 - dist / 180) * 45;
+            cp1x += dx > 0 ? pull : -pull;
+            cp2x += dx > 0 ? pull : -pull;
+          }
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(s.topX, topY);
+        ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, s.bottomX, bottomY);
+
+        if (dist < 140) {
+          ctx.strokeStyle = s.color;
+          ctx.lineWidth = s.width + 1.2;
+          ctx.shadowColor = s.color;
+          ctx.shadowBlur = 12;
+        } else {
+          ctx.strokeStyle = s.color;
+          ctx.lineWidth = s.width;
+          ctx.shadowColor = 'transparent';
+          ctx.shadowBlur = 0;
+        }
+
+        ctx.globalAlpha = dist < 140 ? 0.85 : 0.35;
+        ctx.stroke();
+      });
+
+      // Draw particle nodes at bottom
+      particles.forEach((p, idx) => {
+        const pY = p.y + Math.sin(time * 2 + p.offset) * 4;
+        let pRadius = p.radius;
+
+        let dist = 1000;
+        if (mouse.active) {
+          const dx = mouse.x - p.x;
+          const dy = mouse.y - pY;
+          dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 100) {
+            pRadius = p.radius * 2.2;
+          }
+        }
+
+        ctx.beginPath();
+        ctx.arc(p.x, pY, pRadius, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = dist < 100 ? 0.95 : 0.45;
+        ctx.shadowColor = dist < 100 ? p.color : 'transparent';
+        ctx.shadowBlur = dist < 100 ? 12 : 0;
+        ctx.fill();
+      });
+
+      animationFrameId = requestAnimationFrame(render);
+    };
+
+    render();
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      if (parent) {
+        parent.removeEventListener('mousemove', handleMouseMove);
+        parent.removeEventListener('mouseleave', handleMouseLeave);
+      }
+      cancelAnimationFrame(animationFrameId);
+    };
+  }, []);
 
   return (
-    <div className="relative w-full rounded-[32px] bg-gradient-to-br from-blue-50/90 via-sky-50/60 to-indigo-50/90 border border-blue-150/80 shadow-2xl p-6 sm:p-8 overflow-hidden min-h-[360px] flex flex-col justify-center select-none">
-      
-      {/* Background SVG Wavy Line (Matching Screenshot) */}
-      <svg
-        className="absolute inset-0 w-full h-full pointer-events-none z-0 opacity-75"
-        viewBox="0 0 500 350"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        preserveAspectRatio="none"
-      >
-        <path
-          d="M 10,240 C 90,280 140,160 220,230 C 300,300 370,120 490,200"
-          stroke="url(#dashboard-line-gradient)"
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
-        <defs>
-          <linearGradient id="dashboard-line-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#60A5FA" stopOpacity="0.4" />
-            <stop offset="50%" stopColor="#3B82F6" stopOpacity="0.8" />
-            <stop offset="100%" stopColor="#2563EB" stopOpacity="0.5" />
-          </linearGradient>
-        </defs>
-      </svg>
-
-      {/* Dashboard Elements Container */}
-      <div className="relative z-10 grid grid-cols-12 gap-4 items-center">
-        
-        {/* Top-Left Card: Donut Chart with Nodes */}
-        <div className="col-span-12 sm:col-span-6 lg:col-span-6 bg-white/95 backdrop-blur-md rounded-2xl p-4 shadow-lg shadow-blue-900/5 border border-slate-100 space-y-3 transform hover:-translate-y-1 transition-all duration-300">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-            <span className="text-[11px] font-black text-slate-800">Skill Vetting Matrix</span>
-            <span className="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
-              Live Data
-            </span>
-          </div>
-
-          <div className="flex items-center justify-around gap-2 pt-1">
-            {/* Interactive SVG Donut Chart */}
-            <div className="relative w-20 h-20 shrink-0">
-              <svg className="w-20 h-20 -rotate-90 transform" viewBox="0 0 36 36">
-                <path
-                  className="text-slate-100"
-                  strokeWidth="4"
-                  stroke="currentColor"
-                  fill="none"
-                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                />
-                <path
-                  className="text-blue-500 transition-all duration-500 cursor-pointer hover:stroke-blue-600"
-                  strokeDasharray="54, 100"
-                  strokeWidth="4.5"
-                  strokeLinecap="round"
-                  stroke="currentColor"
-                  fill="none"
-                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                  onClick={() => setActiveSegment(0)}
-                />
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="text-xs font-black text-blue-600">54%</span>
-                <span className="text-[8px] font-bold text-slate-500">Certified</span>
-              </div>
-            </div>
-
-            {/* Node Flow Connectors */}
-            <div className="space-y-1.5 text-[10px] font-bold text-slate-600">
-              <div className="flex items-center gap-1.5 bg-slate-50 px-2 py-1 rounded-md border border-slate-100">
-                <div className="w-2 h-2 rounded-full bg-blue-500"></div>
-                <span>OSHA Certified (54%)</span>
-              </div>
-              <div className="flex items-center gap-1.5 bg-slate-50 px-2 py-1 rounded-md border border-slate-100">
-                <div className="w-2 h-2 rounded-full bg-sky-400"></div>
-                <span>Healthcare Vetted (32%)</span>
-              </div>
-              <div className="flex items-center gap-1.5 bg-slate-50 px-2 py-1 rounded-md border border-slate-100">
-                <div className="w-2 h-2 rounded-full bg-indigo-400"></div>
-                <span>Trades (14%)</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Top-Right Stat Card: 75% Badge */}
-        <div className="col-span-12 sm:col-span-6 lg:col-span-6 bg-white/95 backdrop-blur-md rounded-2xl p-4 shadow-lg shadow-blue-900/5 border border-slate-100 space-y-2 transform hover:-translate-y-1 transition-all duration-300">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500">Target Efficiency</span>
-            <span className="text-2xl font-black text-blue-600">{placementsCount}%</span>
-          </div>
-          <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-            <div
-              className="bg-gradient-to-r from-blue-500 to-sky-400 h-full rounded-full transition-all duration-500"
-              style={{ width: `${placementsCount}%` }}
-            ></div>
-          </div>
-          <div className="w-2/3 bg-slate-100 h-1.5 rounded-full overflow-hidden">
-            <div className="bg-blue-300 h-full rounded-full w-4/5"></div>
-          </div>
-        </div>
-
-        {/* Center-Left Interactive Plus Button */}
-        <div className="col-span-6 sm:col-span-4 lg:col-span-3 flex justify-center py-2">
-          <button
-            type="button"
-            onClick={handlePlusClick}
-            className={`w-12 h-12 rounded-2xl bg-white border border-blue-200 shadow-xl flex items-center justify-center text-blue-600 hover:bg-blue-600 hover:text-white transition-all duration-300 hover:scale-110 active:scale-95 group cursor-pointer ${
-              boosted ? 'ring-4 ring-blue-400/30 bg-blue-600 text-white' : ''
-            }`}
-            title="Click to toggle live ecosystem metric boost"
-          >
-            <Plus className={`w-6 h-6 transition-transform duration-300 ${boosted ? 'rotate-45 text-white' : 'group-hover:rotate-90'}`} />
-          </button>
-        </div>
-
-        {/* Center-Right Card: $3,456 Value Pill */}
-        <div className="col-span-6 sm:col-span-8 lg:col-span-4 bg-white/95 backdrop-blur-md rounded-2xl p-4 shadow-lg shadow-blue-900/5 border border-slate-100 transform hover:-translate-y-1 transition-all duration-300">
-          <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Avg Cost Saved / Hire</div>
-          <div className="text-2xl font-black text-blue-600 mt-0.5">
-            ${investmentMetric.toLocaleString()}
-          </div>
-          <div className="space-y-1 mt-2">
-            <div className="w-full h-1.5 bg-slate-100 rounded-full">
-              <div className="w-3/4 h-full bg-blue-400 rounded-full"></div>
-            </div>
-            <div className="w-1/2 h-1 bg-slate-100 rounded-full"></div>
-          </div>
-        </div>
-
-        {/* Bottom-Right Card: 85% Gauge Ring Card */}
-        <div className="col-span-12 sm:col-span-12 lg:col-span-5 bg-white/95 backdrop-blur-md rounded-2xl p-5 shadow-lg shadow-blue-900/5 border border-slate-100 flex items-center gap-4 transform hover:-translate-y-1 transition-all duration-300">
-          <div className="relative w-20 h-20 shrink-0 flex items-center justify-center">
-            <svg className="w-20 h-20 -rotate-90 transform" viewBox="0 0 36 36">
-              <path
-                className="text-slate-100"
-                strokeWidth="4"
-                stroke="currentColor"
-                fill="none"
-                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-              />
-              <path
-                className="text-blue-600 transition-all duration-700"
-                strokeDasharray={`${retentionRate}, 100`}
-                strokeWidth="4"
-                strokeLinecap="round"
-                stroke="currentColor"
-                fill="none"
-                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-              />
-            </svg>
-            <span className="absolute font-black text-lg text-blue-600">{retentionRate}%</span>
-          </div>
-
-          <div className="space-y-2 flex-1">
-            <div className="text-xs font-black text-slate-800">Retention & Quality Benchmark</div>
-            <div className="space-y-1.5">
-              <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                <div className="bg-blue-600 h-full rounded-full" style={{ width: `${retentionRate}%` }}></div>
-              </div>
-              <div className="w-4/5 bg-slate-100 h-1.5 rounded-full overflow-hidden">
-                <div className="bg-sky-400 h-full rounded-full" style={{ width: '70%' }}></div>
-              </div>
-            </div>
-            <p className="text-[10px] font-bold text-slate-500">
-              {boosted ? '⚡ Optimized Workforce Match Active' : 'Click (+) button to test live optimization'}
-            </p>
-          </div>
-        </div>
-
-      </div>
-
+    <div className="relative w-full h-full min-h-[380px] overflow-hidden select-none pointer-events-auto">
+      <canvas
+        ref={canvasRef}
+        className="w-full h-full block cursor-pointer"
+      />
     </div>
   );
 }
+
+

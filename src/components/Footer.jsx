@@ -28,16 +28,16 @@ export default function Footer({ setActiveTab, openConsultationModal }) {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 mb-12">
           
           {/* Brand Info */}
-          <div className="lg:col-span-2 space-y-4">
-            <div className="flex items-center gap-3 cursor-pointer" onClick={() => navLinkClick('home')}>
+          <div className="lg:col-span-2 space-y-6">
+            <div className="flex items-center gap-4 cursor-pointer group" onClick={() => navLinkClick('home')}>
               <img
-                src="/team/Brand Identity/Logo Family/MFSC LOGO WITHOUT BACKGROUND.PNG"
+                src="/team/Brand Identity/Logo Family/MFSC LOGO WITH BACKGROUND 2.PNG"
                 alt="Moving Forward Solutions Co. Logo"
-                className="h-12 sm:h-14 w-auto object-contain drop-shadow-md"
+                className="h-28 sm:h-36 lg:h-44 w-auto object-contain rounded-2xl shadow-2xl group-hover:scale-105 transition-transform duration-300 border border-slate-800"
               />
             </div>
 
-            <p className="text-xs text-slate-200 leading-relaxed max-w-sm font-semibold">
+            <p className="text-xs sm:text-sm text-slate-200 leading-relaxed max-w-sm font-bold">
               Connecting talent and organizations with healthcare & construction staffing solutions across Mobile, AL and the Gulf Coast.
             </p>
 

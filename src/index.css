@@ -1,16 +1,17 @@
-@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Text:wght@400;500;700&family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,200..800;1,200..800&family=Google+Sans+Text:wght@400;500;700&family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap');
 @import "tailwindcss";
 
 @variant dark (&:where(.dark, .dark *));
 
 @layer base {
   :root {
-    --font-heading: 'Google Sans Text', 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-heading: 'Karla', 'Inter', sans-serif;
+    --font-sans: 'Karla', 'Inter', sans-serif;
   }
 
   html {
     background-color: #ffffff;
+    font-family: 'Karla', sans-serif;
     transition: background-color 0.3s ease;
   }
 
@@ -20,7 +21,7 @@
   }
 
   body {
-    font-family: var(--font-sans);
+    font-family: 'Karla', sans-serif;
     background-color: #ffffff;
     color: #000000;
     overflow-x: hidden;
@@ -47,29 +48,10 @@
   html.dark h6, 
   html.dark p, 
   html.dark label {
-    color: #ffffff !important;
+    color: #ffffff;
   }
 
-  html.dark .text-black,
-  html.dark .text-slate-900,
-  html.dark .text-slate-800,
-  html.dark .text-slate-700 {
-    color: #ffffff !important;
-  }
-
-  html.dark .bg-white {
-    background-color: #0f172a !important;
-    color: #ffffff !important;
-    border-color: #334155 !important;
-  }
-
-  html.dark .bg-slate-50,
-  html.dark .bg-slate-100 {
-    background-color: #1e293b !important;
-    color: #ffffff !important;
-    border-color: #334155 !important;
-  }
-
+  /* Form controls for Dark Theme */
   html.dark input,
   html.dark select,
   html.dark textarea {
@@ -79,17 +61,124 @@
   }
 }
 
+/* PRISTINE WHITE NAVBAR FOR BOTH LIGHT & DARK THEMES */
+.pristine-white-navbar {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: rgba(203, 213, 225, 0.8) !important;
+  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.12), 0 4px 12px -2px rgba(0, 0, 0, 0.06) !important;
+}
+
+.pristine-white-navbar .nav-text-item {
+  color: #1e293b !important;
+}
+
+.pristine-white-navbar .nav-text-item:hover {
+  color: #047857 !important;
+}
+
+.pristine-white-navbar .social-icon-item {
+  color: #475569 !important;
+}
+
+.pristine-white-navbar .social-icon-item:hover {
+  color: #047857 !important;
+}
+
+/* CONTINUOUS WATER WAVE & RIPPLE EFFECT FOR GRID CARDS */
+@keyframes wave-ring-expand-1 {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+    border-color: rgba(16, 185, 129, 0.7);
+  }
+  50% {
+    opacity: 0.4;
+    border-color: rgba(5, 150, 105, 0.5);
+  }
+  100% {
+    transform: scale(1.08);
+    opacity: 0;
+    border-color: rgba(16, 185, 129, 0);
+  }
+}
+
+@keyframes wave-ring-expand-2 {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+    border-color: rgba(52, 211, 153, 0.6);
+  }
+  50% {
+    opacity: 0.3;
+  }
+  100% {
+    transform: scale(1.16);
+    opacity: 0;
+    border-color: rgba(52, 211, 153, 0);
+  }
+}
+
+.big-drop-card,
+.wave-border-card {
+  position: relative !important;
+  border: 3px solid rgba(16, 185, 129, 0.4) !important;
+  border-radius: 2rem !important;
+  box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.12), 0 0 15px rgba(16, 185, 129, 0.3) !important;
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.big-drop-card::before,
+.wave-border-card::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 2.3rem;
+  border: 2px solid rgba(16, 185, 129, 0.6);
+  pointer-events: none;
+  animation: wave-ring-expand-1 2.4s cubic-bezier(0, 0.2, 0.8, 1) infinite;
+  z-index: 1;
+}
+
+.big-drop-card::after,
+.wave-border-card::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  border-radius: 2.6rem;
+  border: 2px solid rgba(52, 211, 153, 0.4);
+  pointer-events: none;
+  animation: wave-ring-expand-2 2.4s cubic-bezier(0, 0.2, 0.8, 1) infinite;
+  animation-delay: 1.2s;
+  z-index: 1;
+}
+
+html.dark .big-drop-card,
+html.dark .wave-border-card {
+  border: 3px solid rgba(16, 185, 129, 0.5) !important;
+  box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.8), 0 0 20px rgba(16, 185, 129, 0.4) !important;
+}
+
+.big-drop-card:hover,
+.wave-border-card:hover {
+  transform: translateY(-8px) scale(1.03) !important;
+  border-color: rgba(16, 185, 129, 0.8) !important;
+  box-shadow: 0 30px 65px -10px rgba(16, 185, 129, 0.35), 0 0 25px rgba(16, 185, 129, 0.5) !important;
+}
+
 /* Dark Mode Green Card & Utilities */
 html.dark .green-card {
-  background: #0f172a;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #064e3b 100%);
   color: #ffffff;
-  border-color: rgba(16, 185, 129, 0.35);
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
+  border-color: rgba(16, 185, 129, 0.4);
+  box-shadow: 0 6px 24px -2px rgba(0, 0, 0, 0.6);
 }
 
 html.dark .green-card:hover {
-  background: #1e293b;
-  border-color: rgba(16, 185, 129, 0.6);
+  background: linear-gradient(135deg, #1e293b 0%, #064e3b 50%, #047857 100%);
+  border-color: rgba(16, 185, 129, 0.8);
+  box-shadow: 0 24px 50px -8px rgba(16, 185, 129, 0.35);
+  transform: scale(1.05) translateY(-4px);
 }
 
 html.dark .apple-glass {
@@ -117,19 +206,19 @@ html.dark .apple-glass {
 }
 
 .green-card {
-  background: #ffffff;
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 50%, #ecfdf5 100%);
   color: #000000;
-  border: 1px solid rgba(16, 185, 129, 0.2);
+  border: 1px solid rgba(16, 185, 129, 0.25);
   border-radius: 1.5rem;
-  box-shadow: 0 4px 20px -2px rgba(5, 150, 105, 0.06);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 6px 24px -2px rgba(5, 150, 105, 0.08);
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .green-card:hover {
-  background: #ffffff;
-  border-color: rgba(16, 185, 129, 0.45);
-  box-shadow: 0 16px 36px -8px rgba(5, 150, 105, 0.15);
-  transform: translateY(-2px);
+  background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 50%, #d1fae5 100%);
+  border-color: rgba(16, 185, 129, 0.6);
+  box-shadow: 0 24px 50px -8px rgba(5, 150, 105, 0.2);
+  transform: scale(1.05) translateY(-4px);
 }
 
 .green-pill {
@@ -162,12 +251,18 @@ html.dark .apple-glass {
   -webkit-text-fill-color: transparent;
 }
 
-/* Green & White Grid & Glow Backgrounds */
+/* Green & White Grid & Glow Backgrounds - Dark Black Grid Lines */
 .green-grid-bg {
   background-size: 40px 40px;
   background-image: 
-    linear-gradient(to right, rgba(5, 150, 105, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(5, 150, 105, 0.05) 1px, transparent 1px);
+    linear-gradient(to right, rgba(0, 0, 0, 0.25) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.25) 1px, transparent 1px);
+}
+
+html.dark .green-grid-bg {
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.2) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.2) 1px, transparent 1px);
 }
 
 /* Scrollbar */

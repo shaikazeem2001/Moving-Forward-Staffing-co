@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { UserCheck, FileText, Target, MessageSquare, BookOpen, CheckCircle2, ArrowRight, Sparkles, Calendar } from 'lucide-react';
+import { UserCheck, FileText, Target, MessageSquare, BookOpen, CheckCircle2, ArrowRight, Calendar } from 'lucide-react';
 import { INDIVIDUAL_SERVICES } from '../data/companyData';
 
 export default function IndividualServices({ openConsultationModal, setActiveTab }) {
@@ -14,7 +14,7 @@ export default function IndividualServices({ openConsultationModal, setActiveTab
     >
       
       {/* Header */}
-      <section className="relative pt-12 pb-14 text-center overflow-hidden">
+      <section className="relative pt-32 sm:pt-40 lg:pt-44 pb-14 text-center overflow-hidden">
         <div className="max-w-4xl mx-auto px-4 relative z-10 space-y-4">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-100 border border-emerald-300 text-xs font-black text-emerald-900 shadow-sm">
             <UserCheck className="w-4 h-4 text-emerald-700" />
