@@ -1,24 +1,35 @@
-name: Deploy to Hostinger
+name: Deploy Vite to Hostinger
 
 on:
   push:
     branches: [ main ]
 
 jobs:
-  deploy:
+  build-and-deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Deploy via SFTP
-        uses: wlixcc/SFTP-Deploy-Action@v1.2.4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci || npm install
+
+      - name: Build Vite Application
+        run: npm run build
+
+      - name: Deploy dist via SFTP
+        uses: wlixcc/SFTP-Deploy-Action@v1.2.6
         with:
           username: ${{ secrets.HOSTINGER_USERNAME }}
           server: ${{ secrets.HOSTINGER_SERVER }}
-          ssh_private_key: ''
           password: ${{ secrets.HOSTINGER_PASSWORD }}
           port: 65002
-          local_path: './*'
+          local_path: './dist/*'
           remote_path: '/home/u505916344/websites/INND73Pgy/public_html/'
           sftp_only: true
