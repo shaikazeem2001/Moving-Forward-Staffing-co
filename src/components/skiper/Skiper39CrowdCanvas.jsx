@@ -1,7 +1,9 @@
 import React, { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 
-const CrowdCanvas = ({ src = "/images/peeps/all-peeps.png", rows = 15, cols = 7 }) => {
+const DEFAULT_PEEPS_SRC = `${import.meta.env.BASE_URL}images/peeps/all-peeps.png`;
+
+const CrowdCanvas = ({ src = DEFAULT_PEEPS_SRC, rows = 15, cols = 7 }) => {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -11,28 +13,31 @@ const CrowdCanvas = ({ src = "/images/peeps/all-peeps.png", rows = 15, cols = 7 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    // Resolve path dynamically against Vite base path for subfolder/Hostinger compatibility
+    let resolvedSrc = src;
+    if (src.startsWith('/') && !src.startsWith(import.meta.env.BASE_URL)) {
+      resolvedSrc = `${import.meta.env.BASE_URL}${src.replace(/^\/+/, '')}`;
+    }
+
     const config = {
-      src,
+      src: resolvedSrc,
       rows,
       cols,
     };
 
     // UTILS
-    const randomRange = (min, max) =>
-      min + Math.random() * (max - min);
+    const randomRange = (min, max) => min + Math.random() * (max - min);
     const randomIndex = (array) => randomRange(0, array.length) | 0;
     const removeFromArray = (array, i) => array.splice(i, 1)[0];
-    const removeItemFromArray = (array, item) =>
-      removeFromArray(array, array.indexOf(item));
-    const removeRandomFromArray = (array) =>
-      removeFromArray(array, randomIndex(array));
+    const removeItemFromArray = (array, item) => removeFromArray(array, array.indexOf(item));
+    const removeRandomFromArray = (array) => removeFromArray(array, randomIndex(array));
     const getRandomFromArray = (array) => array[randomIndex(array) | 0];
 
     // TWEEN FACTORIES
     const resetPeep = ({ stage, peep }) => {
       const direction = Math.random() > 0.5 ? 1 : -1;
       const offsetY = 100 - 250 * gsap.parseEase("power2.in")(Math.random());
-      const startY = stage.height - peep.height + offsetY;
+      const startY = Math.max(0, stage.height - peep.height + offsetY);
       let startX;
       let endX;
 
@@ -50,15 +55,11 @@ const CrowdCanvas = ({ src = "/images/peeps/all-peeps.png", rows = 15, cols = 7 
       peep.y = startY;
       peep.anchorY = startY;
 
-      return {
-        startX,
-        startY,
-        endX,
-      };
+      return { startX, startY, endX };
     };
 
     const normalWalk = ({ peep, props }) => {
-      const { startX, startY, endX } = props;
+      const { startY, endX } = props;
       const xDuration = 10;
       const yDuration = 0.25;
 
@@ -112,17 +113,21 @@ const CrowdCanvas = ({ src = "/images/peeps/all-peeps.png", rows = 15, cols = 7 
           ctx.save();
           ctx.translate(peep.x, peep.y);
           ctx.scale(peep.scaleX, 1);
-          ctx.drawImage(
-            peep.image,
-            peep.rect[0],
-            peep.rect[1],
-            peep.rect[2],
-            peep.rect[3],
-            0,
-            0,
-            peep.width,
-            peep.height,
-          );
+          try {
+            ctx.drawImage(
+              peep.image,
+              peep.rect[0],
+              peep.rect[1],
+              peep.rect[2],
+              peep.rect[3],
+              0,
+              0,
+              peep.width,
+              peep.height,
+            );
+          } catch (err) {
+            // Ignore rendering errors on unready frames
+          }
           ctx.restore();
         },
       };
@@ -133,22 +138,24 @@ const CrowdCanvas = ({ src = "/images/peeps/all-peeps.png", rows = 15, cols = 7 
 
     // MAIN
     const img = document.createElement("img");
-    const stage = {
-      width: 0,
-      height: 0,
-    };
+    const stage = { width: 0, height: 0 };
 
     const allPeeps = [];
     const availablePeeps = [];
     const crowd = [];
 
+    let isInitialized = false;
+
     const createPeeps = () => {
       const { rows, cols } = config;
       const { naturalWidth: width, naturalHeight: height } = img;
+      if (!width || !height) return;
+
       const total = rows * cols;
       const rectWidth = width / rows;
       const rectHeight = height / cols;
 
+      allPeeps.length = 0;
       for (let i = 0; i < total; i++) {
         allPeeps.push(
           createPeep({
@@ -171,20 +178,17 @@ const CrowdCanvas = ({ src = "/images/peeps/all-peeps.png", rows = 15, cols = 7 
     };
 
     const addPeepToCrowd = () => {
+      if (!availablePeeps.length) return;
       const peep = removeRandomFromArray(availablePeeps);
       const walk = getRandomFromArray(walks)({
         peep,
-        props: resetPeep({
-          peep,
-          stage,
-        }),
+        props: resetPeep({ peep, stage }),
       }).eventCallback("onComplete", () => {
         removePeepFromCrowd(peep);
         addPeepToCrowd();
       });
 
       peep.walk = walk;
-
       crowd.push(peep);
       crowd.sort((a, b) => a.anchorY - b.anchorY);
 
@@ -212,8 +216,8 @@ const CrowdCanvas = ({ src = "/images/peeps/all-peeps.png", rows = 15, cols = 7 
     const resize = () => {
       if (!canvas) return;
       const dpr = window.devicePixelRatio || 1;
-      stage.width = canvas.clientWidth;
-      stage.height = canvas.clientHeight;
+      stage.width = canvas.clientWidth || window.innerWidth;
+      stage.height = canvas.clientHeight || 500;
       canvas.width = stage.width * dpr;
       canvas.height = stage.height * dpr;
 
@@ -229,13 +233,22 @@ const CrowdCanvas = ({ src = "/images/peeps/all-peeps.png", rows = 15, cols = 7 
     };
 
     const init = () => {
+      if (isInitialized) return;
+      isInitialized = true;
       createPeeps();
       resize();
       gsap.ticker.add(render);
     };
 
     img.onload = init;
+    img.onerror = (e) => {
+      console.warn("CrowdCanvas: Failed to load image at", config.src);
+    };
+
     img.src = config.src;
+    if (img.complete && img.naturalWidth) {
+      init();
+    }
 
     const handleResize = () => resize();
     window.addEventListener("resize", handleResize);
@@ -267,7 +280,7 @@ const Skiper39 = () => {
         </h2>
       </div>
       <div className="absolute bottom-0 h-full w-full">
-        <CrowdCanvas src="/images/peeps/all-peeps.png" rows={15} cols={7} />
+        <CrowdCanvas src={`${import.meta.env.BASE_URL}images/peeps/all-peeps.png`} rows={15} cols={7} />
       </div>
     </div>
   );

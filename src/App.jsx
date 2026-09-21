@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
-import SmoothScroll from './components/SmoothScroll';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ConsultationModal from './components/ConsultationModal';
@@ -29,8 +28,7 @@ export default function App() {
   };
 
   return (
-    <SmoothScroll>
-      <div className="min-h-screen bg-white dark:bg-[#070b14] text-slate-900 dark:text-white flex flex-col font-sans selection:bg-emerald-600 selection:text-white transition-colors duration-300">
+    <div className="min-h-screen bg-white dark:bg-[#070b14] text-slate-900 dark:text-white flex flex-col font-sans selection:bg-emerald-600 selection:text-white transition-colors duration-300">
       
       {/* Navbar */}
       <Navbar
@@ -113,6 +111,5 @@ export default function App() {
       />
 
     </div>
-    </SmoothScroll>
   );
 }
