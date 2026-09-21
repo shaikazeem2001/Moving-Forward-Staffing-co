@@ -11,13 +11,14 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Sync to Hostinger
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+      - name: Deploy via SFTP
+        uses: wlixcc/SFTP-Deploy-Action@v1.2.4
         with:
-          server: ${{ secrets.HOSTINGER_SERVER }}
           username: ${{ secrets.HOSTINGER_USERNAME }}
+          server: ${{ secrets.HOSTINGER_SERVER }}
+          ssh_private_key: ''
           password: ${{ secrets.HOSTINGER_PASSWORD }}
           port: 65002
-          protocol: ftps
-          server-dir: public_html/
-          local-dir: ./
+          local_path: './*'
+          remote_path: '/home/u505916344/websites/INND73Pgy/public_html/'
+          sftp_only: true
