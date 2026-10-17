@@ -40,14 +40,16 @@ export function formatAssessmentRow(lead, report) {
   const fullName = lead.fullName || 'Anonymous Leader';
   const workEmail = lead.workEmail || 'N/A';
   const businessName = lead.businessName || 'Organization';
+  const authProvider = lead.authProvider || lead.businessName || 'Web Diagnostic';
   const assessmentTitle = report?.recommendation?.solutionTitle || 'Workforce Strategy Diagnostic';
   const score = report?.healthMetrics?.healthIndex ? `${report.healthMetrics.healthIndex}%` : 'N/A';
   const tier = report?.healthMetrics?.tierLabel || 'N/A';
   const bottleneck = report?.categoryScores?.primaryCategory || 'N/A';
   const annualSavings = report?.roi?.annualCostAvoidance || '$0';
   const status = 'Completed';
+  const phone = lead.phoneNumber || lead.phone || 'N/A';
 
-  const notes = `Report ID: ${report?.reportId || 'N/A'} | Tier: ${tier} | Priority Bottleneck: ${bottleneck} | Est. Cost Avoidance: ${annualSavings}/yr`;
+  const notes = `Company: ${businessName} | Phone: ${phone} | Bottleneck: ${bottleneck} | Est. Cost Avoidance: ${annualSavings}/yr | Tier: ${tier} | Report ID: ${report?.reportId || 'N/A'}`;
 
   return {
     timestamp,
@@ -55,6 +57,7 @@ export function formatAssessmentRow(lead, report) {
     fullName,
     workEmail,
     businessName,
+    authProvider,
     title: assessmentTitle,
     score,
     status,
@@ -64,7 +67,7 @@ export function formatAssessmentRow(lead, report) {
       uid,
       fullName,
       workEmail,
-      businessName,
+      authProvider,
       assessmentTitle,
       score,
       status,
@@ -84,15 +87,16 @@ export async function appendAssessmentRecord(lead, report) {
   // 1. Primary: If Webhook URL is configured in .env, POST directly to Google Apps Script
   if (ASSESSMENT_SHEET_WEBHOOK_URL) {
     try {
-      const response = await fetch(ASSESSMENT_SHEET_WEBHOOK_URL, {
+      // NOTE: Using text/plain with no-cors avoids browser CORS preflight OPTIONS rejection
+      await fetch(ASSESSMENT_SHEET_WEBHOOK_URL, {
         method: 'POST',
-        mode: 'no-cors', // Google Apps Script redirects require no-cors in browser
+        mode: 'no-cors',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'text/plain;charset=utf-8'
         },
         body: JSON.stringify(payload)
       });
-      console.log('[Google Sheets Tracker] Dispatched to Google Apps Script Webhook');
+      console.log('[Google Sheets Tracker] Dispatched directly to Google Apps Script Webhook');
       return { success: true, method: 'webhook' };
     } catch (err) {
       console.warn('[Google Sheets Tracker] Webhook error:', err);

@@ -19,6 +19,24 @@ function assessmentEmailApiPlugin() {
               const payload = JSON.parse(body || '{}');
               const { dispatchDualAssessmentEmails } = await import('./scripts/dispatchGmailMessage.js');
               const result = await dispatchDualAssessmentEmails(payload);
+
+              // Server-side sync to Google Sheet webhook
+              const webhookUrl = process.env.VITE_ASSESSMENT_SHEET_WEBHOOK_URL || process.env.ASSESSMENT_SHEET_WEBHOOK_URL;
+              if (webhookUrl && payload.lead && payload.report) {
+                try {
+                  const { formatAssessmentRow } = await import('./src/services/googleSheetsService.js');
+                  const rowData = formatAssessmentRow(payload.lead, payload.report);
+                  fetch(webhookUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(rowData)
+                  }).then(r => console.log('[Vite Server] Synced assessment to Google Sheets webhook:', r.status))
+                    .catch(e => console.warn('[Vite Server] Sheet webhook sync error:', e.message));
+                } catch (sheetSyncErr) {
+                  console.warn('[Vite Server] Sheet format error:', sheetSyncErr.message);
+                }
+              }
+
               res.setHeader('Content-Type', 'application/json');
               res.end(JSON.stringify({ success: true, result }));
             } catch (err) {
