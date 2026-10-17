@@ -121,7 +121,10 @@ import {
   generateUserAssessmentEmailHtml,
   generateUserAssessmentEmailText,
   generateAdminLeadAlertEmailHtml,
-  generateAdminLeadAlertEmailText
+  generateAdminLeadAlertEmailText,
+  generateCalendarInviteClientEmailHtml,
+  generateCalendarInviteAdminEmailHtml,
+  generateCalendarInviteEmailText
 } from '../src/services/assessmentEmailTemplates.js';
 
 /**
@@ -223,4 +226,75 @@ export async function dispatchDualAssessmentEmails({ lead, report }) {
   }
 
   return { userResult, adminResult };
+}
+
+/**
+ * Dispatches Strategy Consultation Calendar Booking Emails via Gmail API
+ */
+export async function dispatchCalendarInviteGmailMessage({
+  userEmail,
+  userName = 'Client Partner',
+  serviceName = 'Workforce Strategy Consultation',
+  date = '2026-09-22',
+  time = '10:30 AM',
+  phone = '(251) 286-4806',
+  companyName = 'Client Enterprise',
+  notes = 'Strategy assessment call'
+}) {
+  const adminEmail = process.env.ADMIN_NOTIFICATION_EMAIL || process.env.EMAIL_USER || 'shaikazeem2069@gmail.com';
+
+  const clientHtml = generateCalendarInviteClientEmailHtml({
+    userName,
+    userEmail,
+    serviceName,
+    date,
+    time,
+    phone,
+    companyName,
+    notes
+  });
+
+  const clientText = generateCalendarInviteEmailText({
+    userName,
+    userEmail,
+    serviceName,
+    date,
+    time,
+    phone,
+    companyName,
+    notes,
+    adminEmail
+  });
+
+  const adminHtml = generateCalendarInviteAdminEmailHtml({
+    userName,
+    userEmail,
+    serviceName,
+    date,
+    time,
+    phone,
+    companyName,
+    notes,
+    adminEmail
+  });
+
+  console.log(`[Gmail Dispatcher] Sending consultation confirmation to client: ${userEmail}...`);
+  const clientResult = await sendGmailMessage({
+    to: userEmail,
+    subject: `Confirmed: ${serviceName} with Moving Forward Solutions Co.`,
+    html: clientHtml,
+    text: clientText
+  });
+  console.log(`✓ Consultation confirmation sent to client! Message ID: ${clientResult.id}`);
+
+  console.log(`[Gmail Dispatcher] Sending consultation alert to admin: ${adminEmail}...`);
+  const adminResult = await sendGmailMessage({
+    to: adminEmail,
+    subject: `🚨 NEW STRATEGY CALL: ${userName} (${companyName || 'Private Enterprise'}) — ${date} at ${time}`,
+    html: adminHtml,
+    text: clientText
+  });
+  console.log(`✓ Consultation alert sent to admin! Message ID: ${adminResult.id}`);
+
+  return { clientResult, adminResult };
 }

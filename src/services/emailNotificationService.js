@@ -1,20 +1,28 @@
 /**
  * Centralized Email Notification Service for Moving Forward Solutions Company
- * Dispatches verified email alerts to BOTH:
+ * Dispatches verified executive email alerts to BOTH:
  * 1. The Client / User email
  * 2. The Admin email: shaikazeemcse@gmail.com
  *
  * Covers:
- * - User Login Alert
- * - Calendar Invite Booking (with downloadable ICS payload)
- * - Service Purchase / Payment Gateway Receipt
+ * - Strategy Consultation Calendar Booking (Client confirmation + Admin briefing)
+ * - User Login Security Alert
+ * - Service Purchase & Retainer Payment Receipt
+ * - Workforce Strategy Diagnostic Assessment Report
  */
 
 import { db } from './firebase.js';
 import { collection, addDoc } from 'firebase/firestore';
 import { 
+  generateCalendarInviteClientEmailHtml,
+  generateCalendarInviteAdminEmailHtml,
+  generateCalendarInviteEmailText,
   generateUserAssessmentEmailHtml, 
-  generateUserAssessmentEmailText 
+  generateUserAssessmentEmailText,
+  generateAdminLeadAlertEmailHtml,
+  generateAdminLeadAlertEmailText,
+  generateLoginAlertEmailHtml,
+  generatePaymentReceiptEmailHtml
 } from './assessmentEmailTemplates.js';
 
 const STORAGE_KEY = 'mfsc_email_notifications';
@@ -33,30 +41,42 @@ export function getNotificationHistory() {
 
 /**
  * Real external email delivery dispatcher
- * Transmits real email alerts to both client and admin (shaikazeemcse@gmail.com)
+ * Transmits verified email alerts to both client and admin (shaikazeemcse@gmail.com)
  * Uses FormSubmit API gateway + Firebase Firestore mail queue
  */
 async function dispatchExternalDelivery(entry) {
   try {
-    // 1. External REST Email Dispatcher (FormSubmit AJAX API)
+    // 1. External REST Email Dispatcher (FormSubmit AJAX API with structured table layout)
+    const formSubmitPayload = {
+      _subject: entry.subject,
+      _replyto: entry.recipient,
+      _cc: `${entry.recipient},${ADMIN_NOTIFICATION_EMAIL}`,
+      'Status': 'CONFIRMED & ACTIVE',
+      'Event Type': entry.title || entry.type,
+      'Client Partner': entry.userName ? `${entry.userName} (${entry.recipient})` : entry.recipient,
+      'Primary Email': entry.recipient,
+      'Admin Recipient': ADMIN_NOTIFICATION_EMAIL,
+      ...(entry.phone ? { 'Contact Phone': entry.phone } : {}),
+      ...(entry.companyName ? { 'Organization': entry.companyName } : {}),
+      ...(entry.serviceName ? { 'Selected Service': entry.serviceName } : {}),
+      ...(entry.date ? { 'Scheduled Date': entry.date } : {}),
+      ...(entry.time ? { 'Scheduled Time': `${entry.time} Central Time (CDT)` } : {}),
+      ...(entry.notes ? { 'Client Intake Notes': entry.notes } : {}),
+      ...(entry.amount ? { 'Amount Paid': entry.amount } : {}),
+      ...(entry.transactionId ? { 'Transaction ID': entry.transactionId } : {}),
+      ...(entry.healthIndex ? { 'Workforce Health Score': `${entry.healthIndex}/100` } : {}),
+      'Headquarters Location': '358 Saint Louis St, Mobile, AL 36602 • Travis Wells & Ebonee\' Wells',
+      'Logged Timestamp': new Date().toLocaleString('en-US', { timeZone: 'America/Chicago' }),
+      _template: 'table'
+    };
+
     fetch(`https://formsubmit.co/ajax/${ADMIN_NOTIFICATION_EMAIL}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json'
       },
-      body: JSON.stringify({
-        _subject: entry.subject,
-        _replyto: entry.recipient,
-        _cc: `${entry.recipient},${ADMIN_NOTIFICATION_EMAIL}`,
-        Client_Recipient: entry.recipient,
-        Admin_Recipient: ADMIN_NOTIFICATION_EMAIL,
-        Notification_Type: entry.type,
-        Notification_Title: entry.title,
-        Message_Details: entry.bodyText,
-        Timestamp: new Date().toISOString(),
-        _template: 'box'
-      })
+      body: JSON.stringify(formSubmitPayload)
     })
     .then(res => res.json())
     .then(data => {
@@ -66,10 +86,11 @@ async function dispatchExternalDelivery(entry) {
       console.warn('[Email Dispatcher] FormSubmit notice:', err.message);
     });
 
-    // 2. Firebase Cloud Database Mail Queue (Trigger Email from Firestore)
+    // 2. Firebase Cloud Database Mail Queue (Trigger Email Extension / SMTP from Firestore)
     if (db) {
+      // 2a. Queue Client Email
       addDoc(collection(db, 'mail'), {
-        to: [entry.recipient, ADMIN_NOTIFICATION_EMAIL],
+        to: [entry.recipient],
         message: {
           subject: entry.subject,
           text: entry.bodyText,
@@ -77,15 +98,35 @@ async function dispatchExternalDelivery(entry) {
         },
         metadata: {
           type: entry.type,
+          recipientRole: 'CLIENT',
           userEmail: entry.recipient,
           adminEmail: ADMIN_NOTIFICATION_EMAIL,
           sentAt: new Date().toISOString()
         }
       }).catch((dbErr) => {
-        console.warn('[Firebase Firestore Mail Queue Notice]:', dbErr.message);
+        console.warn('[Firebase Firestore Mail Queue Client Notice]:', dbErr.message);
       });
 
-      // Also persist to audit log
+      // 2b. Queue Admin Briefing Email
+      addDoc(collection(db, 'mail'), {
+        to: [ADMIN_NOTIFICATION_EMAIL],
+        message: {
+          subject: entry.adminSubject || `[MFSC Operations Alert] ${entry.subject}`,
+          text: entry.adminBodyText || entry.bodyText,
+          html: entry.adminHtmlContent || entry.htmlContent,
+        },
+        metadata: {
+          type: entry.type,
+          recipientRole: 'ADMIN',
+          userEmail: entry.recipient,
+          adminEmail: ADMIN_NOTIFICATION_EMAIL,
+          sentAt: new Date().toISOString()
+        }
+      }).catch((dbErr) => {
+        console.warn('[Firebase Firestore Mail Queue Admin Notice]:', dbErr.message);
+      });
+
+      // 2c. Persist to audit dispatches log
       addDoc(collection(db, 'email_dispatches'), {
         type: entry.type,
         recipient: entry.recipient,
@@ -142,31 +183,14 @@ export function sendLoginEmailNotification({ userEmail, userName = 'Valued Partn
   const subject = `Security Notification: New Sign-In to Moving Forward Solutions Portal`;
   const bodyText = `Hello ${userName},\n\nA new sign-in was detected on your Moving Forward Solutions account (${userEmail}).\n\nDate: ${dateStr} at ${timeStr}\nMethod: ${loginMethod}\nLocation: Gulf Coast Client Portal Session\nAdmin Copy: ${ADMIN_NOTIFICATION_EMAIL}\n\nIf this was you, no action is needed. If you did not authorize this, please contact admin@mfscsolutions.com immediately.\n\nMoving Forward Solutions Company\n358 Saint Louis St, Mobile, AL 36602`;
 
-  const htmlContent = `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 10px 25px rgba(0,0,0,0.05);">
-      <div style="background: #000000; padding: 24px 32px; border-bottom: 2px solid #ffffff;">
-        <h2 style="color: #ffffff; margin: 0; font-size: 20px; font-weight: 700;">Moving Forward Solutions Company</h2>
-        <p style="color: #ffffff; opacity: 0.8; margin: 4px 0 0; font-size: 12px; letter-spacing: 1px; text-transform: uppercase;">Security Alert &amp; Session Verification</p>
-      </div>
-      <div style="padding: 32px;">
-        <h3 style="color: #0f172a; margin-top: 0; font-size: 18px;">Successful Login Detected</h3>
-        <p style="color: #475569; font-size: 14px; line-height: 1.6;">Hello <strong>${userName}</strong>,</p>
-        <p style="color: #475569; font-size: 14px; line-height: 1.6;">Your account successfully authenticated into the <strong>Moving Forward Solutions Client Portal</strong>.</p>
-        
-        <div style="background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0; padding: 16px; margin: 20px 0;">
-          <table style="width: 100%; font-size: 13px; color: #334155;">
-            <tr><td style="padding: 4px 0; color: #64748b;">Account User:</td><td style="font-weight: 600; text-align: right;">${userEmail}</td></tr>
-            <tr><td style="padding: 4px 0; color: #64748b;">Admin Recipient:</td><td style="font-weight: 600; text-align: right; color: #0f172a;">${ADMIN_NOTIFICATION_EMAIL}</td></tr>
-            <tr><td style="padding: 4px 0; color: #64748b;">Date & Time:</td><td style="font-weight: 600; text-align: right;">${dateStr} (${timeStr})</td></tr>
-            <tr><td style="padding: 4px 0; color: #64748b;">Auth Method:</td><td style="font-weight: 600; text-align: right;">${loginMethod}</td></tr>
-            <tr><td style="padding: 4px 0; color: #64748b;">Session Status:</td><td style="font-weight: 600; color: #16a34a; text-align: right;">Active & Secure</td></tr>
-          </table>
-        </div>
-
-        <p style="color: #64748b; font-size: 12px; line-height: 1.5;">Notice: This security verification was delivered to <strong>${userEmail}</strong> and archived at <strong>${ADMIN_NOTIFICATION_EMAIL}</strong>.</p>
-      </div>
-    </div>
-  `;
+  const htmlContent = generateLoginAlertEmailHtml({
+    userName,
+    userEmail,
+    dateStr,
+    timeStr,
+    loginMethod,
+    adminEmail: ADMIN_NOTIFICATION_EMAIL
+  });
 
   return recordNotification({
     type: 'LOGIN_ALERT',
@@ -181,7 +205,7 @@ export function sendLoginEmailNotification({ userEmail, userName = 'Valued Partn
 }
 
 /**
- * 2. DISPATCH CALENDAR INVITE EMAIL NOTIFICATION
+ * 2. DISPATCH CALENDAR INVITE EMAIL NOTIFICATION (CLIENT + ADMIN TAILORED)
  */
 export function sendCalendarInviteEmailNotification({
   userEmail,
@@ -193,7 +217,8 @@ export function sendCalendarInviteEmailNotification({
   companyName = 'Client Enterprise',
   notes = 'Strategy assessment call'
 }) {
-  const subject = `Calendar Invite: ${serviceName} with Moving Forward Solutions Co.`;
+  const subject = `Confirmed: ${serviceName} with Moving Forward Solutions Co.`;
+  const adminSubject = `🚨 NEW STRATEGY CALL: ${userName} (${companyName || 'Private Enterprise'}) — ${date} at ${time}`;
   
   // Generate downloadable ICS Calendar Payload
   const icsContent = [
@@ -215,49 +240,77 @@ export function sendCalendarInviteEmailNotification({
     'END:VCALENDAR'
   ].join('\r\n');
 
-  const bodyText = `Hello ${userName},\n\nYour consultation has been confirmed!\n\nService: ${serviceName}\nDate: ${date}\nTime: ${time}\nCompany: ${companyName}\nDial-in / Host: 251-286-4806\nLocation: 358 Saint Louis St Mobile, AL 36602 / Google Meet\nUser Recipient: ${userEmail}\nAdmin Recipient: ${ADMIN_NOTIFICATION_EMAIL}\n\nA calendar invite (.ics) has been generated and dispatched to your email.\n\nMoving Forward Solutions Company`;
-
-  const htmlContent = `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 10px 25px rgba(0,0,0,0.05);">
-      <div style="background: #000000; padding: 24px 32px; border-bottom: 2px solid #ffffff;">
-        <h2 style="color: #ffffff; margin: 0; font-size: 20px; font-weight: 700;">Moving Forward Solutions Company</h2>
-        <p style="color: #ffffff; opacity: 0.8; margin: 4px 0 0; font-size: 12px; letter-spacing: 1px; text-transform: uppercase;">Calendar Invite &amp; Consultation Confirmation</p>
-      </div>
-      <div style="padding: 32px;">
-        <div style="display: inline-block; background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; padding: 4px 12px; border-radius: 9999px; font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 12px;">
-          Appointment Confirmed
-        </div>
-        <h3 style="color: #0f172a; margin-top: 0; font-size: 20px;">${serviceName}</h3>
-        <p style="color: #475569; font-size: 14px; line-height: 1.6;">Hello <strong>${userName}</strong>, your strategy session with our executive recruitment and fractional HR team has been officially scheduled.</p>
-        
-        <div style="background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0; padding: 18px; margin: 20px 0;">
-          <table style="width: 100%; font-size: 13px; color: #334155;">
-            <tr><td style="padding: 6px 0; color: #64748b;">Scheduled Date:</td><td style="font-weight: 700; color: #0f172a; text-align: right;">${date}</td></tr>
-            <tr><td style="padding: 6px 0; color: #64748b;">Scheduled Time:</td><td style="font-weight: 700; color: #0f172a; text-align: right;">${time}</td></tr>
-            <tr><td style="padding: 6px 0; color: #64748b;">Client Partner:</td><td style="font-weight: 600; text-align: right;">${userName} (${userEmail})</td></tr>
-            <tr><td style="padding: 6px 0; color: #64748b;">Admin Monitor:</td><td style="font-weight: 600; text-align: right; color: #0f172a;">${ADMIN_NOTIFICATION_EMAIL}</td></tr>
-            <tr><td style="padding: 6px 0; color: #64748b;">Organization:</td><td style="font-weight: 600; text-align: right;">${companyName || 'Private Client'}</td></tr>
-            <tr><td style="padding: 6px 0; color: #64748b;">Contact Phone:</td><td style="font-weight: 600; text-align: right;">${phone}</td></tr>
-            <tr><td style="padding: 6px 0; color: #64748b;">Meeting Format:</td><td style="font-weight: 600; color: #2563eb; text-align: right;">Video Conference &amp; Direct Phone</td></tr>
-          </table>
-        </div>
-
-        <p style="color: #475569; font-size: 13px;">This appointment invite was sent to <strong>${userEmail}</strong> and copied to <strong>${ADMIN_NOTIFICATION_EMAIL}</strong>.</p>
-      </div>
-    </div>
-  `;
-
-  return recordNotification({
-    type: 'CALENDAR_INVITE',
-    title: 'Calendar Invite Confirmed',
-    recipient: userEmail,
-    adminRecipient: ADMIN_NOTIFICATION_EMAIL,
-    subject,
-    bodyText,
-    htmlContent,
+  const bodyText = generateCalendarInviteEmailText({
+    userName,
+    userEmail,
     serviceName,
     date,
     time,
+    phone,
+    companyName,
+    notes,
+    adminEmail: ADMIN_NOTIFICATION_EMAIL
+  });
+
+  const adminBodyText = `================================================================================
+🚨 NEW STRATEGY CALL BOOKING NOTIFICATION
+================================================================================
+Client Name:    ${userName}
+Organization:   ${companyName || 'Private Enterprise'}
+Email Address:  ${userEmail}
+Contact Phone:  ${phone}
+Service:        ${serviceName}
+Scheduled Date: ${date}
+Scheduled Time: ${time} Central Time (CDT)
+Client Notes:   ${notes || 'None provided'}
+Location:       Google Meet / 358 Saint Louis St, Mobile, AL 36602
+Dial-in / Host: (251) 286-4806
+Timestamp:      ${new Date().toLocaleString('en-US', { timeZone: 'America/Chicago' })}
+================================================================================`;
+
+  // Tailored Luxury Client HTML
+  const clientHtml = generateCalendarInviteClientEmailHtml({
+    userName,
+    userEmail,
+    serviceName,
+    date,
+    time,
+    phone,
+    companyName,
+    notes
+  });
+
+  // Tailored High-Contrast Executive Admin HTML
+  const adminHtml = generateCalendarInviteAdminEmailHtml({
+    userName,
+    userEmail,
+    serviceName,
+    date,
+    time,
+    phone,
+    companyName,
+    notes,
+    adminEmail: ADMIN_NOTIFICATION_EMAIL
+  });
+
+  return recordNotification({
+    type: 'CALENDAR_INVITE',
+    title: 'Strategy Consultation Confirmed',
+    recipient: userEmail,
+    adminRecipient: ADMIN_NOTIFICATION_EMAIL,
+    subject,
+    adminSubject,
+    bodyText,
+    adminBodyText,
+    htmlContent: clientHtml,
+    adminHtmlContent: adminHtml,
+    userName,
+    phone,
+    companyName,
+    serviceName,
+    date,
+    time,
+    notes,
     icsContent,
     icon: 'Calendar'
   });
@@ -275,42 +328,25 @@ export function sendPaymentReceiptEmailNotification({
   paymentMethod = 'Visa ending in 4242',
   transactionId = `TX-${Date.now().toString().slice(-6)}`
 }) {
-  const formattedAmount = new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(amount);
+  const formattedAmount = typeof amount === 'number' 
+    ? new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(amount)
+    : amount;
   const now = new Date();
   const dateStr = now.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
 
   const subject = `Payment Receipt & Confirmation: ${serviceTitle} (${transactionId})`;
   const bodyText = `Hello ${userName},\n\nThank you for your purchase!\n\nService: ${serviceTitle}\nTotal Paid: ${formattedAmount}\nPayment Method: ${paymentMethod}\nTransaction ID: ${transactionId}\nDate: ${dateStr}\nClient Email: ${userEmail}\nAdmin Email: ${ADMIN_NOTIFICATION_EMAIL}\n\nYour service engagement is now active. Our leadership team will contact you within 2 business hours.\n\nMoving Forward Solutions Company\n358 Saint Louis St, Mobile, AL 36602`;
 
-  const htmlContent = `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 10px 25px rgba(0,0,0,0.05);">
-      <div style="background: #000000; padding: 24px 32px; border-bottom: 2px solid #ffffff;">
-        <h2 style="color: #ffffff; margin: 0; font-size: 20px; font-weight: 700;">Moving Forward Solutions Company</h2>
-        <p style="color: #ffffff; opacity: 0.8; margin: 4px 0 0; font-size: 12px; letter-spacing: 1px; text-transform: uppercase;">Official Payment Receipt &amp; Agreement</p>
-      </div>
-      <div style="padding: 32px;">
-        <div style="display: inline-block; background: #000000; color: #ffffff; padding: 4px 12px; border-radius: 9999px; font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 12px;">
-          Paid In Full • Verified
-        </div>
-        <h3 style="color: #0f172a; margin-top: 0; font-size: 20px;">Thank You for Your Business</h3>
-        <p style="color: #475569; font-size: 14px; line-height: 1.6;">Hello <strong>${userName}</strong>, payment has been successfully processed for <strong>${serviceTitle}</strong>.</p>
-        
-        <div style="background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0; padding: 18px; margin: 20px 0;">
-          <table style="width: 100%; font-size: 13px; color: #334155;">
-            <tr><td style="padding: 6px 0; color: #64748b;">Transaction ID:</td><td style="font-family: monospace; font-weight: 700; text-align: right;">${transactionId}</td></tr>
-            <tr><td style="padding: 6px 0; color: #64748b;">Purchased Service:</td><td style="font-weight: 700; text-align: right;">${serviceTitle}</td></tr>
-            <tr><td style="padding: 6px 0; color: #64748b;">Amount Processed:</td><td style="font-size: 16px; font-weight: 800; color: #0f172a; text-align: right;">${formattedAmount}</td></tr>
-            <tr><td style="padding: 6px 0; color: #64748b;">Client Email:</td><td style="font-weight: 600; text-align: right;">${userEmail}</td></tr>
-            <tr><td style="padding: 6px 0; color: #64748b;">Admin Recipient:</td><td style="font-weight: 600; text-align: right; color: #0f172a;">${ADMIN_NOTIFICATION_EMAIL}</td></tr>
-            <tr><td style="padding: 6px 0; color: #64748b;">Payment Method:</td><td style="font-weight: 600; text-align: right;">${paymentMethod}</td></tr>
-            <tr><td style="padding: 6px 0; color: #64748b;">Billing Date:</td><td style="font-weight: 600; text-align: right;">${dateStr}</td></tr>
-          </table>
-        </div>
-
-        <p style="color: #475569; font-size: 13px; line-height: 1.5;">An executive client partner has been assigned to your service package. Receipt archived to <strong>${ADMIN_NOTIFICATION_EMAIL}</strong>.</p>
-      </div>
-    </div>
-  `;
+  const htmlContent = generatePaymentReceiptEmailHtml({
+    userName,
+    userEmail,
+    serviceTitle,
+    amount: formattedAmount,
+    paymentMethod,
+    transactionId,
+    dateStr,
+    adminEmail: ADMIN_NOTIFICATION_EMAIL
+  });
 
   return recordNotification({
     type: 'PAYMENT_RECEIPT',
@@ -320,6 +356,7 @@ export function sendPaymentReceiptEmailNotification({
     subject,
     bodyText,
     htmlContent,
+    userName,
     amount: formattedAmount,
     serviceTitle,
     transactionId,
@@ -334,6 +371,7 @@ export function sendAssessmentDiagnosisEmailNotification({
   userEmail,
   userName = 'Client Partner',
   businessName = 'Your Organization',
+  phone = '',
   reportId = `MFSC-DIAG-${Date.now().toString().slice(-6)}`,
   healthIndex = 72,
   tierLabel = 'Moderate Operational Strain',
@@ -342,15 +380,14 @@ export function sendAssessmentDiagnosisEmailNotification({
   annualCostAvoidance = '$28,000',
   hoursReclaimable = 24
 }) {
-  const now = new Date();
-  const dateStr = now.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
-
   const subject = `Confidential Workforce Assessment Diagnosis: ${businessName} (${reportId})`;
+  const adminSubject = `🚨 NEW INBOUND ASSESSMENT LEAD: ${businessName} — Score ${healthIndex}/100`;
 
   const templateParams = {
     userName,
     businessName,
     userEmail,
+    phone,
     reportId,
     healthIndex,
     tierLabel,
@@ -361,7 +398,10 @@ export function sendAssessmentDiagnosisEmailNotification({
   };
 
   const bodyText = generateUserAssessmentEmailText(templateParams);
-  const htmlContent = generateUserAssessmentEmailHtml(templateParams);
+  const clientHtml = generateUserAssessmentEmailHtml(templateParams);
+
+  const adminBodyText = generateAdminLeadAlertEmailText(templateParams);
+  const adminHtml = generateAdminLeadAlertEmailHtml(templateParams);
 
   return recordNotification({
     type: 'ASSESSMENT_REPORT',
@@ -369,8 +409,14 @@ export function sendAssessmentDiagnosisEmailNotification({
     recipient: userEmail,
     adminRecipient: ADMIN_NOTIFICATION_EMAIL,
     subject,
+    adminSubject,
     bodyText,
-    htmlContent,
+    adminBodyText,
+    htmlContent: clientHtml,
+    adminHtmlContent: adminHtml,
+    userName,
+    businessName,
+    phone,
     reportId,
     healthIndex,
     icon: 'BarChart3'

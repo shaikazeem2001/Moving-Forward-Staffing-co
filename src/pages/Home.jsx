@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence, useInView } from 'framer-motion';
+import { motion, AnimatePresence, useInView, useScroll, useTransform } from 'framer-motion';
 import { 
   ChevronDown, 
   Play, 
@@ -608,6 +608,23 @@ export default function Home({ setActiveTab, openConsultationModal }) {
   const metricsRef = useRef(null);
   const isMetricsInView = useInView(metricsRef, { once: true, amount: 0.1 });
 
+  // Scroll parallax for Hero pinning and smooth card slide-over transition
+  const spacerRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: spacerRef,
+    offset: ["start start", "end start"]
+  });
+  const heroScale = useTransform(scrollYProgress, [0, 1], [1, 0.94]);
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.4]);
+  const heroOverlayOpacity = useTransform(scrollYProgress, [0, 0.8], [0, 0.45]);
+
+  const [currentScrollY, setCurrentScrollY] = useState(0);
+  useEffect(() => {
+    const onScroll = () => setCurrentScrollY(window.scrollY);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   // Rolling Dial Wheel State for Award Winning Standards
   const [activeStandardIndex, setActiveStandardIndex] = useState(0);
   const [isDialRolling, setIsDialRolling] = useState(true);
@@ -744,101 +761,137 @@ export default function Home({ setActiveTab, openConsultationModal }) {
   ];
 
   return (
-    <div className="select-none overflow-x-clip bg-white text-slate-900 font-sans">
+    <div className="select-none bg-white text-slate-900 font-sans">
       
       {/* ──────────────────────────────────────────────────────────
-          1. HERO SECTION: FULL-WIDTH BLURRED BACKGROUND & CENTERED CONTENT
-          Sticky top-0 z-0 so Section 2 slides over it to the top on scroll
+          1. HERO SECTION: FIXED TO VIEWPORT BEHIND SLIDING CONTENT
+          Stays anchored centered while Section 2 slides UP over it
       ────────────────────────────────────────────────────────── */}
-      <section className="relative md:sticky md:top-0 z-0 min-h-[100dvh] flex items-center justify-center pt-24 sm:pt-36 pb-16 sm:pb-24 px-4 sm:px-8 lg:px-14 text-slate-900 overflow-hidden">
-        
-        {/* Full-width Natural Team Photography Background (Zero Blur, Zero White Effect) */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none -z-10">
-          <img 
-            src="/extra-images/hr.jpg" 
-            alt="MFSC Executive Workforce Strategy & Fractional HR Team" 
-            className="w-full h-full object-cover object-center"
+      <div 
+        className={`fixed inset-0 top-0 left-0 w-full h-screen z-0 overflow-hidden flex items-center justify-center transition-opacity duration-300 ${
+          currentScrollY > 1200 ? 'opacity-0 pointer-events-none' : 'opacity-100 pointer-events-auto'
+        }`}
+      >
+        <motion.div 
+          style={{ scale: heroScale, opacity: heroOpacity }}
+          className="w-full h-full flex items-center justify-center pt-24 sm:pt-32 pb-16 sm:pb-24 px-4 sm:px-8 lg:px-14 text-slate-900 origin-center"
+        >
+          {/* Subtle Parallax Dimming Overlay as Next Section Slides Over */}
+          <motion.div 
+            style={{ opacity: heroOverlayOpacity }} 
+            className="absolute inset-0 bg-black pointer-events-none z-20" 
           />
-        </div>
-
-        <div className="max-w-4xl mx-auto w-full relative z-10 flex flex-col items-center text-center space-y-5 sm:space-y-7">
           
-          {/* Clean Executive Eyebrow (Cream Color with Subtle Shadow) */}
-          <div className="text-sm sm:text-lg md:text-xl font-cinzel font-bold tracking-wider text-[#FAF7F2] flex items-center justify-center gap-2 drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
-            <span className="w-2 h-2 rounded-full bg-[#FAF7F2] shadow-xs" />
-            <span>&ldquo;Workforce Strategy &amp; Fractional HR&rdquo;</span>
-          </div>
-
-          {/* Typing Headline with Blinking Keyboard Cursor (Cream Color) */}
-          <div className="min-h-[70px] sm:min-h-[110px] md:min-h-[130px] flex items-center justify-center text-center w-full px-1">
-            <h1 className="font-serif-luxury text-2xl xs:text-3xl sm:text-5xl md:text-6xl lg:text-[4rem] text-[#FAF7F2] font-bold leading-[1.18] sm:leading-[1.14] tracking-tight text-center max-w-3xl mx-auto drop-shadow-[0_3px_14px_rgba(0,0,0,0.9)]">
-              <span>{displayText}</span>
-              <span 
-                className="inline-block w-[3px] sm:w-[4px] h-[0.88em] bg-[#FAF7F2] ml-1.5 align-baseline animate-cursor-blink shadow-xs" 
-                aria-hidden="true"
-              />
-            </h1>
-          </div>
-
-          {/* Centered Subtitle (Cream Color) */}
-          <p className="text-xs sm:text-lg md:text-xl text-[#FAF7F2]/95 font-medium leading-relaxed max-w-2xl mx-auto text-center drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] px-2">
-            Connecting ambitious talent with forward-thinking organizations. We build sustainable careers and deploy dependable workforce strategies.
-          </p>
-
-          {/* Centered Trust Indicators Micro-Row (Cream Color + Lime Accents) */}
-          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-xs sm:text-sm font-semibold text-[#FAF7F2] pt-1 drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)] px-2">
-            <div className="flex items-center gap-1.5">
-              <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-lime-400 stroke-[3] shrink-0" />
-              <span>Statutory Employer Shield</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-lime-400 stroke-[3] shrink-0" />
-              <span>Primary-Source Verification</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-lime-400 stroke-[3] shrink-0" />
-              <span>24/7 Direct Coverage</span>
-            </div>
-          </div>
-
-          {/* Centered Dual Action Buttons: Lime Green -> Dark Green on Hover */}
-          <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full max-w-md sm:max-w-none px-2">
-            <HeroActionButton
-              label="For Businesses: Explore Solutions"
-              onClick={() => setActiveTab('business-services')}
-            />
-            <HeroActionButton
-              label="For Individuals: Develop Yourself"
-              onClick={() => setActiveTab('individual-services')}
+          {/* Full-width Natural Team Photography Background (Zero Blur, Zero White Effect) */}
+          <div className="absolute inset-0 overflow-hidden pointer-events-none -z-10">
+            <img 
+              src="/extra-images/hr.jpg" 
+              alt="MFSC Executive Workforce Strategy & Fractional HR Team" 
+              className="w-full h-full object-cover object-center"
             />
           </div>
 
-          {/* Large 98.4% Retention Metric Display with MFSC Logo Directly Below */}
-          <div className="pt-2 sm:pt-4 flex flex-col items-center justify-center text-center">
-            <div className="text-3xl sm:text-5xl md:text-6xl font-serif-luxury font-black text-[#FAF7F2] tracking-tight leading-none drop-shadow-[0_3px_12px_rgba(0,0,0,0.9)]">
-              98.4%
-            </div>
-            <div className="text-[10px] sm:text-xs font-mono uppercase tracking-[0.25em] text-[#FAF7F2]/90 font-bold mt-1.5 drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]">
-              Retention
-            </div>
+          <div className="max-w-4xl mx-auto w-full relative z-10 flex flex-col items-center text-center space-y-5 sm:space-y-7">
             
-            {/* MFSC Logo with Background Below 98.4 */}
-            <div className="mt-2.5 sm:mt-3.5 w-12 h-12 sm:w-16 sm:h-16 rounded-full overflow-hidden border-2 border-white/80 shadow-2xl p-0.5 bg-white flex items-center justify-center hover:scale-105 transition-transform duration-300">
-              <img 
-                src="/team/Brand%20Identity/Logo%20Family/MFSC%20LOGO%20WITH%20BACKGROUND%202.PNG" 
-                alt="MFSC Official Logo" 
-                className="w-full h-full object-contain rounded-full"
+            {/* Clean Executive Eyebrow (Cream Color with Subtle Shadow) */}
+            <div className="text-sm sm:text-lg md:text-xl font-cinzel font-bold tracking-wider text-[#FAF7F2] flex items-center justify-center gap-2 drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
+              <span className="w-2 h-2 rounded-full bg-[#FAF7F2] shadow-xs" />
+              <span>&ldquo;Workforce Strategy &amp; Fractional HR&rdquo;</span>
+            </div>
+
+            {/* Typing Headline with Blinking Keyboard Cursor (Cream Color) */}
+            <div className="min-h-[70px] sm:min-h-[110px] md:min-h-[130px] flex items-center justify-center text-center w-full px-1">
+              <h1 className="font-serif-luxury text-2xl xs:text-3xl sm:text-5xl md:text-6xl lg:text-[4rem] text-[#FAF7F2] font-bold leading-[1.18] sm:leading-[1.14] tracking-tight text-center max-w-3xl mx-auto drop-shadow-[0_3px_14px_rgba(0,0,0,0.9)]">
+                <span>{displayText}</span>
+                <span 
+                  className="inline-block w-[3px] sm:w-[4px] h-[0.88em] bg-[#FAF7F2] ml-1.5 align-baseline animate-cursor-blink shadow-xs" 
+                  aria-hidden="true"
+                />
+              </h1>
+            </div>
+
+            {/* Centered Subtitle (Cream Color) */}
+            <p className="text-xs sm:text-lg md:text-xl text-[#FAF7F2]/95 font-medium leading-relaxed max-w-2xl mx-auto text-center drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] px-2">
+              Connecting ambitious talent with forward-thinking organizations. We build sustainable careers and deploy dependable workforce strategies.
+            </p>
+
+            {/* Centered Trust Indicators Micro-Row (Cream Color + Lime Accents) */}
+            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-xs sm:text-sm font-semibold text-[#FAF7F2] pt-1 drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)] px-2">
+              <div className="flex items-center gap-1.5">
+                <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-lime-400 stroke-[3] shrink-0" />
+                <span>Statutory Employer Shield</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-lime-400 stroke-[3] shrink-0" />
+                <span>Primary-Source Verification</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-lime-400 stroke-[3] shrink-0" />
+                <span>24/7 Direct Coverage</span>
+              </div>
+            </div>
+
+            {/* Centered Dual Action Buttons: Lime Green -> Dark Green on Hover */}
+            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full max-w-md sm:max-w-none px-2">
+              <HeroActionButton
+                label="For Businesses: Explore Solutions"
+                onClick={() => setActiveTab('business-services')}
+              />
+              <HeroActionButton
+                label="For Individuals: Develop Yourself"
+                onClick={() => setActiveTab('individual-services')}
               />
             </div>
-          </div>
 
-        </div>
-      </section>
+            {/* Large 98.4% Retention Metric Display with MFSC Logo Directly Below */}
+            <div className="pt-2 sm:pt-4 flex flex-col items-center justify-center text-center">
+              <div className="text-3xl sm:text-5xl md:text-6xl font-serif-luxury font-black text-[#FAF7F2] tracking-tight leading-none drop-shadow-[0_3px_12px_rgba(0,0,0,0.9)]">
+                98.4%
+              </div>
+              <div className="text-[10px] sm:text-xs font-mono uppercase tracking-[0.25em] text-[#FAF7F2]/90 font-bold mt-1.5 drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]">
+                Retention
+              </div>
+              
+              {/* MFSC Logo with Background Below 98.4 */}
+              <div className="mt-2.5 sm:mt-3.5 w-12 h-12 sm:w-16 sm:h-16 rounded-full overflow-hidden border-2 border-white/80 shadow-2xl p-0.5 bg-white flex items-center justify-center hover:scale-105 transition-transform duration-300">
+                <img 
+                  src="/team/Brand%20Identity/Logo%20Family/MFSC%20LOGO%20WITH%20BACKGROUND%202.PNG" 
+                  alt="MFSC Official Logo" 
+                  className="w-full h-full object-contain rounded-full"
+                />
+              </div>
+
+              {/* Subtle Scroll Cue Pill */}
+              <button
+                type="button"
+                onClick={() => window.scrollTo({ top: window.innerHeight, behavior: 'smooth' })}
+                className="mt-3.5 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-black/50 hover:bg-black/75 backdrop-blur-md border border-white/20 text-[#FAF7F2] text-[11px] font-mono tracking-wider uppercase transition-all duration-300 hover:scale-105 cursor-pointer drop-shadow-md"
+                aria-label="Scroll to next section"
+              >
+                <span>Scroll down</span>
+                <ChevronDown className="w-3.5 h-3.5 text-lime-400 animate-bounce" />
+              </button>
+            </div>
+
+          </div>
+        </motion.div>
+      </div>
+
+      {/* Spacer to give the document scroll height for the 100vh hero */}
+      <div ref={spacerRef} className="h-screen min-h-[100dvh] w-full pointer-events-none" />
 
       {/* ──────────────────────────────────────────────────────────
-          SLIDING CONTENT CONTAINER: Slides up to the top over sticky hero
+          SLIDING CONTENT CONTAINER: Slides up to the top over fixed hero
       ────────────────────────────────────────────────────────── */}
-      <div className="relative z-10 bg-white rounded-t-[36px] sm:rounded-t-[54px] shadow-[0_-25px_60px_rgba(0,0,0,0.14)] border-t border-slate-200/80">
+      <div className="relative z-10 bg-white rounded-t-[36px] sm:rounded-t-[56px] shadow-[0_-30px_90px_rgba(0,0,0,0.45)] border-t border-slate-200/90">
+        {/* Subtle Luxury Pull-Tab Indicator (Clickable to smoothly slide up) */}
+        <div 
+          onClick={() => window.scrollTo({ top: window.innerHeight, behavior: 'smooth' })}
+          className="pt-3 pb-1 flex justify-center cursor-pointer group"
+          title="Click to scroll to next section"
+        >
+          <div className="w-12 h-1.5 rounded-full bg-slate-300/80 group-hover:bg-slate-400 group-hover:scale-x-110 transition-all duration-300" />
+        </div>
 
         {/* ──────────────────────────────────────────────────────────
             2. COMMITTED TO HELPING OUR CLIENTS SUCCEED (ASYMMETRIC EDITORIAL SPREAD)
