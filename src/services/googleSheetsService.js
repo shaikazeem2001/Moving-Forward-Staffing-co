@@ -17,7 +17,7 @@ import { collection, addDoc } from 'firebase/firestore';
 const env = (typeof import.meta !== 'undefined' && import.meta.env) ? import.meta.env : (typeof process !== 'undefined' && process.env ? process.env : {});
 
 export const ASSESSMENT_SHEET_ID = env.VITE_ASSESSMENT_SHEET_ID || env.ASSESSMENT_SHEET_ID || '1eKZi80fQV4Z1_SkOcXop2a7VNZxulevk2jIfGqCo2gg';
-export const ASSESSMENT_SHEET_WEBHOOK_URL = env.VITE_ASSESSMENT_SHEET_WEBHOOK_URL || env.ASSESSMENT_SHEET_WEBHOOK_URL || '';
+export const ASSESSMENT_SHEET_WEBHOOK_URL = env.VITE_ASSESSMENT_SHEET_WEBHOOK_URL || env.ASSESSMENT_SHEET_WEBHOOK_URL || 'https://script.google.com/macros/s/AKfycbwyxuwMukoHE--F87BSLA3uX_87x-g6nfi4YFoRtue6OWh7aiXf02UmlzTCkZ5qsr_Q/exec';
 
 const SHEETS_BACKLOG_KEY = 'mfsc_assessment_sheets_backlog';
 
