@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" class="dark scroll-smooth">
+  <head>
+    <script type="module">import { injectIntoGlobalHook } from "/@react-refresh";
+injectIntoGlobalHook(window);
+window.$RefreshReg$ = () => {};
+window.$RefreshSig$ = () => (type) => type;</script>
+
+    <script type="module" src="/@vite/client"></script>
+
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/team/Brand Identity/Logo Family/MFSC LOGO WITHOUT BACKGROUND 2.PNG" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Moving Forward Solutions Company | Innovative Workforce & Fractional HR Solutions</title>
+    <meta name="description" content="Moving Forward Solutions Company connects organizations and individuals with opportunities, resources, and workforce solutions in Mobile, AL and nationwide." />
+    <meta name="keywords" content="Moving Forward Solutions Company, Staffing Mobile AL, Fractional HR, Workforce Development, Executive Search, Job Placement, Career Coaching" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800;900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Karla:ital,wght@0,200..800;1,200..800&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  </head>
+  <body class="bg-[#070b14] text-white antialiased selection:bg-emerald-500 selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx?t=1792097665283"></script>
+  </body>
+</html>

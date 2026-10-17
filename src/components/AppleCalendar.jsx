@@ -60,36 +60,36 @@ export default function AppleCalendar({ selectedDate, onSelectDate, selectedTime
   return (
     <div className="space-y-6">
       
-      {/* Apple Calendar Card */}
-      <div className="p-6 rounded-[28px] bg-white border border-slate-200/90 shadow-xl shadow-slate-900/5 space-y-5">
+      {/* Luxury Black & White Calendar Card */}
+      <div className="p-4 sm:p-7 rounded-2xl sm:rounded-[28px] bg-[#0a0a0a] border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.8)] space-y-5 sm:space-y-6 text-white">
         
         {/* Calendar Header: Month + Nav */}
-        <div className="flex items-center justify-between px-2 pb-2 border-b border-slate-100">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-emerald-100 border border-emerald-300 flex items-center justify-center text-emerald-800">
-              <CalendarIcon className="w-4 h-4 text-emerald-700" />
+        <div className="flex items-center justify-between px-1 pb-3 border-b border-white/10">
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-white">
+              <CalendarIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
             </div>
-            <h4 className="text-base sm:text-lg font-black text-black">
-              {monthNames[month]} {year}
+            <h4 className="text-sm sm:text-lg font-serif-luxury font-light text-white tracking-wide">
+              {monthNames[month]} <span className="font-mono text-zinc-400 text-xs sm:text-sm">{year}</span>
             </h4>
           </div>
 
-          <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-full border border-slate-200">
+          <div className="flex items-center gap-1 sm:gap-1.5 bg-white/5 p-1 rounded-full border border-white/10">
             <button
               type="button"
               onClick={prevMonth}
-              className="w-8 h-8 rounded-full bg-white hover:bg-slate-200 text-black flex items-center justify-center shadow-sm transition-colors"
+              className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-transparent hover:bg-white/10 text-white flex items-center justify-center transition-colors cursor-pointer"
               title="Previous Month"
             >
-              <ChevronLeft className="w-4 h-4 text-black" />
+              <ChevronLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
             </button>
             <button
               type="button"
               onClick={nextMonth}
-              className="w-8 h-8 rounded-full bg-white hover:bg-slate-200 text-black flex items-center justify-center shadow-sm transition-colors"
+              className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-transparent hover:bg-white/10 text-white flex items-center justify-center transition-colors cursor-pointer"
               title="Next Month"
             >
-              <ChevronRight className="w-4 h-4 text-black" />
+              <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
             </button>
           </div>
         </div>
@@ -97,7 +97,7 @@ export default function AppleCalendar({ selectedDate, onSelectDate, selectedTime
         {/* Days of the Week Header */}
         <div className="grid grid-cols-7 gap-1 text-center">
           {daysOfWeek.map((dayStr, idx) => (
-            <div key={idx} className="text-xs font-black text-black uppercase tracking-wider py-1">
+            <div key={idx} className="text-[10px] sm:text-[11px] font-mono font-medium text-zinc-500 uppercase tracking-widest py-1">
               {dayStr}
             </div>
           ))}
@@ -107,7 +107,7 @@ export default function AppleCalendar({ selectedDate, onSelectDate, selectedTime
         <div className="grid grid-cols-7 gap-1 sm:gap-2">
           {calendarDays.map((dayNum, idx) => {
             if (!dayNum) {
-              return <div key={`empty-${idx}`} className="w-9 h-9 sm:w-10 sm:h-10"></div>;
+              return <div key={`empty-${idx}`} className="w-8 h-8 sm:w-10 sm:h-10"></div>;
             }
 
             const isoDate = formatISO(dayNum);
@@ -119,12 +119,12 @@ export default function AppleCalendar({ selectedDate, onSelectDate, selectedTime
                 key={`day-${dayNum}`}
                 type="button"
                 onClick={() => onSelectDate(isoDate)}
-                className={`w-9 h-9 sm:w-10 sm:h-10 mx-auto rounded-full flex items-center justify-center font-bold text-xs sm:text-sm transition-all duration-200 ${
+                className={`w-8 h-8 sm:w-10 sm:h-10 mx-auto rounded-full flex items-center justify-center text-[11px] sm:text-sm transition-all duration-200 cursor-pointer ${
                   isSelected
-                    ? 'bg-emerald-700 text-white shadow-lg shadow-emerald-700/30 scale-105 font-black'
+                    ? 'bg-white text-black font-black shadow-[0_0_20px_rgba(255,255,255,0.4)] scale-105'
                     : isWeekend
-                    ? 'text-slate-400 hover:bg-slate-100 hover:text-black'
-                    : 'text-black hover:bg-emerald-50 hover:text-emerald-800'
+                    ? 'text-zinc-500 hover:bg-white/10 hover:text-white'
+                    : 'text-zinc-200 hover:bg-white/10 hover:text-white font-medium'
                 }`}
               >
                 {dayNum}
@@ -135,14 +135,14 @@ export default function AppleCalendar({ selectedDate, onSelectDate, selectedTime
 
       </div>
 
-      {/* Apple Time Slots Section */}
-      <div className="p-6 rounded-[28px] bg-white border border-slate-200/90 shadow-xl shadow-slate-900/5 space-y-4">
+      {/* Available Consultation Times Section (Luxury Black & White) */}
+      <div className="p-4 sm:p-7 rounded-2xl sm:rounded-[28px] bg-[#0a0a0a] border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.8)] space-y-4 text-white">
         <div className="flex items-center gap-2">
-          <Clock className="w-4 h-4 text-emerald-700" />
-          <h5 className="text-sm font-black text-black">Available Consultation Times</h5>
+          <Clock className="w-4 h-4 text-white" />
+          <h5 className="text-[11px] sm:text-xs font-mono uppercase tracking-widest text-zinc-400 font-semibold">Available Consultation Times</h5>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-2.5">
           {availableTimeSlots.map((time, tIdx) => {
             const isTimeSelected = selectedTime === time;
             return (
@@ -150,13 +150,13 @@ export default function AppleCalendar({ selectedDate, onSelectDate, selectedTime
                 key={tIdx}
                 type="button"
                 onClick={() => onSelectTime(time)}
-                className={`px-4 py-3 rounded-full text-xs font-black transition-all flex items-center justify-center gap-1.5 ${
+                className={`px-3 py-2.5 sm:px-4 sm:py-3 rounded-full text-[11px] sm:text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                   isTimeSelected
-                    ? 'bg-emerald-700 text-white shadow-md shadow-emerald-700/25 border border-emerald-800'
-                    : 'bg-slate-100 text-black hover:bg-emerald-50 hover:text-emerald-800 border border-slate-200'
+                    ? 'bg-white text-black font-bold shadow-[0_0_15px_rgba(255,255,255,0.3)] border border-white scale-102'
+                    : 'bg-white/5 text-zinc-300 hover:bg-white/10 hover:text-white border border-white/10 hover:border-white/20'
                 }`}
               >
-                {isTimeSelected && <Check className="w-3.5 h-3.5 text-white" />}
+                {isTimeSelected && <Check className="w-3.5 h-3.5 text-black" />}
                 <span>{time}</span>
               </button>
             );

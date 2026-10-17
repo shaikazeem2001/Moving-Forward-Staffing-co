@@ -1,285 +1,491 @@
-@import url('https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,200..800;1,200..800&family=Google+Sans+Text:wght@400;500;700&family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Bebas+Neue&family=Cinzel:wght@500;600;700;800;900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Karla:ital,wght@0,200..800;1,200..800&family=Inter:wght@300;400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
 @variant dark (&:where(.dark, .dark *));
 
-@layer base {
-  :root {
-    --font-heading: 'Karla', 'Inter', sans-serif;
-    --font-sans: 'Karla', 'Inter', sans-serif;
-  }
+/* ──────────────────────────────────────────────────────────
+   CHAIROSANS REGULAR CORPORATE FONT DECLARATIONS
+   Local corporate font declaration + fallback cascade
+────────────────────────────────────────────────────────── */
+@font-face {
+  font-family: 'ChairoSans';
+  src: local('ChairoSans-Regular'), 
+       local('ChairoSans Regular'), 
+       local('ChairoSans'), 
+       local('Chairo Sans Regular'), 
+       local('Chairo Sans');
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
 
+@font-face {
+  font-family: 'ChairoSans';
+  src: local('ChairoSans-Bold'), 
+       local('ChairoSans Bold'), 
+       local('Chairo Sans Bold');
+  font-weight: 700 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ──────────────────────────────────────────────────────────
+   1. DESIGN TOKENS & TYPOGRAPHY SYSTEM
+   (Crafted by agency-ui-designer & agency-ux-architect)
+────────────────────────────────────────────────────────── */
+:root {
+  --font-chairo: 'ChairoSans', 'Chairo Sans', 'Cairo', 'Karla', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-sans: 'ChairoSans', 'Chairo Sans', 'Cairo', 'Karla', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-cinzel: 'Cinzel', serif;
+
+  /* Brand Luxury Palette */
+  --gold-50: #fbf6ee;
+  --gold-100: #f5ecd6;
+  --gold-200: #ecd7aa;
+  --gold-300: #dfbc77;
+  --gold-400: #e1a859;
+  --gold-500: #d6953e;
+  --gold-600: #c17b2e;
+  --gold-700: #995c26;
+
+  /* Surfaces (Pure Black & White Luxury Theme) */
+  --bg-dark-base: #000000;
+  --bg-dark-surface: #0a0a0a;
+  --bg-dark-card: #111111;
+  --bg-dark-card-hover: #181818;
+  
+  --bg-light-base: #f8fafc;
+  --bg-light-surface: #ffffff;
+  --bg-light-card: #ffffff;
+
+  /* Radii */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-subtle: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+  --shadow-card: 0 10px 30px -5px rgba(0, 0, 0, 0.25), 0 0 1px 1px rgba(255, 255, 255, 0.05);
+  --shadow-gold: 0 10px 25px -5px rgba(225, 168, 89, 0.35);
+}
+
+.font-serif-luxury {
+  font-family: var(--font-serif);
+}
+
+.font-cinzel {
+  font-family: var(--font-cinzel);
+}
+
+.font-chairo {
+  font-family: var(--font-chairo);
+}
+
+@layer base {
   html {
-    background-color: #ffffff;
-    font-family: 'Karla', sans-serif;
+    background-color: var(--bg-dark-base);
+    color-scheme: dark;
+    font-family: var(--font-sans);
     transition: background-color 0.3s ease;
+    overflow-x: hidden !important;
+    max-width: 100vw;
+    width: 100%;
+    -webkit-text-size-adjust: 100%;
   }
 
   html.dark {
-    background-color: #070b14;
+    background-color: var(--bg-dark-base);
     color-scheme: dark;
   }
 
   body {
-    font-family: 'Karla', sans-serif;
-    background-color: #ffffff;
-    color: #000000;
-    overflow-x: hidden;
+    font-family: var(--font-sans);
+    background-color: var(--bg-dark-base);
+    color: #ffffff;
+    overflow-x: hidden !important;
+    max-width: 100vw;
+    width: 100%;
+    position: relative;
     scroll-behavior: smooth;
     transition: background-color 0.3s ease, color 0.3s ease;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  html.dark body {
-    background-color: #070b14 !important;
-    color: #ffffff !important;
+  #root {
+    overflow-x: hidden !important;
+    max-width: 100vw;
+    width: 100%;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
   }
 
-  /* Text Colors for Light Theme */
-  h1, h2, h3, h4, h5, h6, p, label {
-    color: inherit;
+  /* Accessibility & Mobile Touch Targets */
+  :focus-visible {
+    outline: 2px solid var(--gold-400);
+    outline-offset: 3px;
+    border-radius: 4px;
   }
 
-  /* Text Colors for Dark Theme - Ensures headlines & body copy render crisp white font */
-  html.dark h1, 
-  html.dark h2, 
-  html.dark h3, 
-  html.dark h4, 
-  html.dark h5, 
-  html.dark h6, 
-  html.dark p, 
-  html.dark label {
-    color: #ffffff;
+  button, a, input, select, textarea {
+    touch-action: manipulation;
   }
 
-  /* Form controls for Dark Theme */
-  html.dark input,
-  html.dark select,
-  html.dark textarea {
-    background-color: #1e293b !important;
-    color: #ffffff !important;
-    border-color: #475569 !important;
+  h1, h2, h3, h4, h5, h6 {
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    word-break: break-word;
   }
-}
 
-/* PRISTINE WHITE NAVBAR FOR BOTH LIGHT & DARK THEMES */
-.pristine-white-navbar {
-  background-color: #ffffff !important;
-  color: #0f172a !important;
-  border-color: rgba(203, 213, 225, 0.8) !important;
-  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.12), 0 4px 12px -2px rgba(0, 0, 0, 0.06) !important;
-}
-
-.pristine-white-navbar .nav-text-item {
-  color: #1e293b !important;
-}
-
-.pristine-white-navbar .nav-text-item:hover {
-  color: #047857 !important;
-}
-
-.pristine-white-navbar .social-icon-item {
-  color: #475569 !important;
-}
-
-.pristine-white-navbar .social-icon-item:hover {
-  color: #047857 !important;
-}
-
-/* CONTINUOUS WATER WAVE & RIPPLE EFFECT FOR GRID CARDS */
-@keyframes wave-ring-expand-1 {
-  0% {
-    transform: scale(1);
-    opacity: 0.8;
-    border-color: rgba(16, 185, 129, 0.7);
-  }
-  50% {
-    opacity: 0.4;
-    border-color: rgba(5, 150, 105, 0.5);
-  }
-  100% {
-    transform: scale(1.08);
-    opacity: 0;
-    border-color: rgba(16, 185, 129, 0);
+  /* Mobile Fluid Heading Adjustments */
+  @media (max-width: 640px) {
+    h1 {
+      font-size: clamp(1.75rem, 7.5vw, 2.75rem) !important;
+      line-height: 1.18 !important;
+    }
+    h2 {
+      font-size: clamp(1.35rem, 5.8vw, 2.25rem) !important;
+      line-height: 1.22 !important;
+    }
+    h3 {
+      font-size: clamp(1.15rem, 4.8vw, 1.75rem) !important;
+      line-height: 1.26 !important;
+    }
   }
 }
 
-@keyframes wave-ring-expand-2 {
-  0% {
-    transform: scale(1);
-    opacity: 0.6;
-    border-color: rgba(52, 211, 153, 0.6);
-  }
-  50% {
-    opacity: 0.3;
-  }
-  100% {
-    transform: scale(1.16);
-    opacity: 0;
-    border-color: rgba(52, 211, 153, 0);
-  }
-}
+/* ──────────────────────────────────────────────────────────
+   2. REUSABLE LUXURY COMPONENT CLASSES
+   (agency-frontend-developer & agency-whimsy-injector)
+────────────────────────────────────────────────────────── */
 
-.big-drop-card,
-.wave-border-card {
-  position: relative !important;
-  border: 3px solid rgba(16, 185, 129, 0.4) !important;
-  border-radius: 2rem !important;
-  box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.12), 0 0 15px rgba(16, 185, 129, 0.3) !important;
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
-}
-
-.big-drop-card::before,
-.wave-border-card::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-  border-radius: 2.3rem;
-  border: 2px solid rgba(16, 185, 129, 0.6);
-  pointer-events: none;
-  animation: wave-ring-expand-1 2.4s cubic-bezier(0, 0.2, 0.8, 1) infinite;
-  z-index: 1;
-}
-
-.big-drop-card::after,
-.wave-border-card::after {
-  content: '';
-  position: absolute;
-  inset: -12px;
-  border-radius: 2.6rem;
-  border: 2px solid rgba(52, 211, 153, 0.4);
-  pointer-events: none;
-  animation: wave-ring-expand-2 2.4s cubic-bezier(0, 0.2, 0.8, 1) infinite;
-  animation-delay: 1.2s;
-  z-index: 1;
-}
-
-html.dark .big-drop-card,
-html.dark .wave-border-card {
-  border: 3px solid rgba(16, 185, 129, 0.5) !important;
-  box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.8), 0 0 20px rgba(16, 185, 129, 0.4) !important;
-}
-
-.big-drop-card:hover,
-.wave-border-card:hover {
-  transform: translateY(-8px) scale(1.03) !important;
-  border-color: rgba(16, 185, 129, 0.8) !important;
-  box-shadow: 0 30px 65px -10px rgba(16, 185, 129, 0.35), 0 0 25px rgba(16, 185, 129, 0.5) !important;
-}
-
-/* Dark Mode Green Card & Utilities */
-html.dark .green-card {
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #064e3b 100%);
-  color: #ffffff;
-  border-color: rgba(16, 185, 129, 0.4);
-  box-shadow: 0 6px 24px -2px rgba(0, 0, 0, 0.6);
-}
-
-html.dark .green-card:hover {
-  background: linear-gradient(135deg, #1e293b 0%, #064e3b 50%, #047857 100%);
-  border-color: rgba(16, 185, 129, 0.8);
-  box-shadow: 0 24px 50px -8px rgba(16, 185, 129, 0.35);
-  transform: scale(1.05) translateY(-4px);
-}
-
-html.dark .apple-glass {
-  background: rgba(15, 23, 42, 0.85);
-  border-color: rgba(51, 65, 85, 0.8);
-  color: #ffffff;
-}
-
-/* Apple Design Language & Green Utility Classes */
-.apple-glass {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(226, 232, 240, 0.8);
-  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05), 0 4px 12px -2px rgba(0, 0, 0, 0.03);
-}
-
-.apple-pill-nav {
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.88);
+/* Glass Card with soft depth & subtle border */
+.luxury-card {
+  position: relative;
+  background: rgba(13, 13, 16, 0.8);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(203, 213, 225, 0.7);
-  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-2xl);
+  box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.6);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.green-card {
-  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 50%, #ecfdf5 100%);
-  color: #000000;
-  border: 1px solid rgba(16, 185, 129, 0.25);
-  border-radius: 1.5rem;
-  box-shadow: 0 6px 24px -2px rgba(5, 150, 105, 0.08);
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+.luxury-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.8), 0 0 25px -5px rgba(255, 255, 255, 0.05);
 }
 
-.green-card:hover {
-  background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 50%, #d1fae5 100%);
-  border-color: rgba(16, 185, 129, 0.6);
-  box-shadow: 0 24px 50px -8px rgba(5, 150, 105, 0.2);
-  transform: scale(1.05) translateY(-4px);
+/* Light theme card override */
+html:not(.dark) .luxury-card {
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.07);
 }
 
-.green-pill {
+html:not(.dark) .luxury-card:hover {
+  border-color: rgba(0, 0, 0, 0.3);
+  box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.12);
+}
+
+/* Primary High-Contrast Monochrome Luxury Button (World-Class Inspired) */
+.luxury-btn-primary {
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
+  justify-content: center;
+  gap: 0.5rem;
+  background: #ffffff;
+  color: #000000;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.875rem;
+  letter-spacing: 0.02em;
+  padding: 0.75rem 1.6rem;
+  border-radius: var(--radius-full);
+  box-shadow: 0 4px 14px 0 rgba(255, 255, 255, 0.15);
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.luxury-btn-primary:hover {
+  background: #e4e4e7;
+  color: #000000;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px 0 rgba(255, 255, 255, 0.25);
+}
+
+.luxury-btn-primary:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Secondary Translucent Glass / Ghost Outline Button */
+.luxury-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 0.875rem;
+  letter-spacing: 0.02em;
+  padding: 0.75rem 1.6rem;
+  border-radius: var(--radius-full);
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.luxury-btn-secondary:hover {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.5);
+}
+
+.luxury-btn-secondary:active {
+  transform: translateY(0);
+}
+
+/* Luxury Eyebrow Pill Badge (Clean Monochrome) */
+.luxury-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   padding: 0.35rem 0.85rem;
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #e4e4e7;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.green-pill-emerald {
-  background: #ecfdf5;
-  color: #047857;
-  border: 1px solid #a7f3d0;
-}
-
-.green-pill-dark {
-  background: #064e3b;
-  color: #ffffff;
-  border: 1px solid #047857;
-}
-
-.text-gradient-green {
-  background: linear-gradient(135deg, #047857 0%, #059669 50%, #0d9488 100%);
+/* Crisp Silver/White Gradient Heading Accent */
+.gold-text-gradient {
+  background: linear-gradient(135deg, #ffffff 40%, #a1a1aa 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-/* Green & White Grid & Glow Backgrounds - Dark Black Grid Lines */
-.green-grid-bg {
-  background-size: 40px 40px;
-  background-image: 
-    linear-gradient(to right, rgba(0, 0, 0, 0.25) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.25) 1px, transparent 1px);
+/* Subtle Geometric Pattern */
+.luxury-pattern-bg {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 
-html.dark .green-grid-bg {
-  background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.2) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.2) 1px, transparent 1px);
+/* Luxury Divider Bar */
+.gold-accent-bar {
+  border-left: 4px solid #ffffff;
+  padding-left: 1.25rem;
 }
 
-/* Scrollbar */
+/* Section Transitions (Pure Black & Dark Obsidian layers) */
+.section-dark-base {
+  background-color: #000000;
+  color: #ffffff;
+}
+
+.section-dark-surface {
+  background-color: #0a0a0a;
+  color: #ffffff;
+}
+
+.section-dark-elevated {
+  background-color: #111111;
+  color: #ffffff;
+}
+
+/* Warm Off-white alternative for clean contrast without eye strain */
+.section-warm-light {
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+
+html.dark .section-warm-light {
+  background-color: #0a0a0a;
+  color: #ffffff;
+}
+
+/* Scrollbar Polish */
 ::-webkit-scrollbar {
   width: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #000000;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #10b981;
+  background: #262626;
   border-radius: 4px;
+  border: 2px solid #000000;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #059669;
+  background: #52525b;
+}
+
+/* ──────────────────────────────────────────────────────────
+   3. SHADCN & EDITORIAL LUXURY UTILITIES
+   (Motion design, Photoshop-grade framing, subtle atmospheric grids)
+────────────────────────────────────────────────────────── */
+
+/* Architectural Subtle Grids for Depth & Texture */
+.bg-luxury-grid {
+  background-size: 32px 32px;
+  background-image: 
+    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+}
+
+.bg-luxury-grid-dark {
+  background-size: 36px 36px;
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+}
+
+/* Precise Shadcn Card (Light Theme) with Inset Highlight */
+.shadcn-card-light {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04), inset 0 1px 0 0 rgba(255, 255, 255, 1);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.shadcn-card-light:hover {
+  border-color: rgba(225, 168, 89, 0.6);
+  box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.08), 0 0 12px -2px rgba(225, 168, 89, 0.15);
+  transform: translateY(-2px);
+}
+
+/* Precise Shadcn Card (Dark Executive Theme) */
+.shadcn-card-dark {
+  background: #09090b;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 1.75rem;
+  box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.7);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.shadcn-card-dark:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.85);
+  transform: translateY(-2px);
+}
+
+/* Editorial Crosshair / Corner Bracket Accents (Clean Monochromatic) */
+.editorial-corner-tl {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 10px;
+  height: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+  border-left: 1px solid rgba(255, 255, 255, 0.25);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.editorial-corner-br {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  width: 10px;
+  height: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+  border-right: 1px solid rgba(255, 255, 255, 0.25);
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Micro Technical Spec Pill */
+.spec-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #a1a1aa;
+}
+
+.spec-pill-gold {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f4f4f5;
+}
+
+.spec-pill-dark {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: #cbd5e1;
+}
+
+/* Subtle Shimmer Sweep on High-Impact Buttons */
+@keyframes whiteShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.btn-gold-shimmer {
+  background: linear-gradient(90deg, #ffffff 0%, #e4e4e7 50%, #ffffff 100%);
+  background-size: 200% auto;
+  color: #000000;
+  transition: all 0.3s ease;
+}
+
+.btn-gold-shimmer:hover {
+  animation: whiteShimmer 1.8s linear infinite;
+  box-shadow: 0 10px 25px -4px rgba(255, 255, 255, 0.25);
+}
+
+/* ──────────────────────────────────────────────────────────
+   KEYBOARD TYPEWRITER CURSOR ANIMATION
+────────────────────────────────────────────────────────── */
+@keyframes cursorBlink {
+  0%, 45% {
+    opacity: 1;
+  }
+  50%, 95% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.animate-cursor-blink {
+  animation: cursorBlink 0.85s ease-in-out infinite;
 }
 

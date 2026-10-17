@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Star } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { TESTIMONIALS } from '../data/companyData';
 
 // Realistic 3D Push Pin Component
@@ -103,12 +103,11 @@ const PinnedPaperCard = ({ testimonial, index }) => {
           ”
         </div>
 
-        {/* Top Green Star Rating Pill Badge (Matching Image 1) */}
+        {/* Top Verified Rating Pill Badge */}
         <div className="flex justify-center z-10 pt-3">
-          <div className="px-5 py-1.5 rounded-full bg-[#123324] dark:bg-emerald-950 border border-emerald-700/50 shadow-md flex items-center gap-1.5">
-            {[...Array(testimonial.rating)].map((_, i) => (
-              <Star key={i} className="w-3.5 h-3.5 fill-emerald-400 text-emerald-400" />
-            ))}
+          <div className="px-4 py-1.5 rounded-full bg-slate-900 text-white border border-slate-700/60 shadow-md flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-wider">
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#a3e635]" />
+            <span>Verified 5.0 Review</span>
           </div>
         </div>
 

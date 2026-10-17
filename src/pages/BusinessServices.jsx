@@ -1,478 +1,449 @@
-import React, { useState, useRef } from 'react';
-import { motion } from 'framer-motion';
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Building2, 
+  Users, 
+  FileText, 
+  Settings, 
+  TrendingUp, 
   CheckCircle2, 
-  Award, 
-  ChevronDown, 
-  ChevronUp, 
-  MapPin,
-  ArrowRight,
-  MousePointerClick,
-  Sparkles,
-  Layers,
-  HelpCircle
+  ArrowRight, 
+  Calendar, 
+  AlertCircle,
+  ShieldCheck,
+  ChevronRight,
+  CreditCard,
+  X
 } from 'lucide-react';
-import { COMPANY_INFO, BUSINESS_SERVICES_SUITE, WHO_WE_SERVE_INFO, FAQS } from '../data/companyData';
+import { 
+  BLUEPRINT_BUSINESS_CATEGORIES, 
+  COMPANY_INFO, 
+  FAQS 
+} from '../data/companyData';
+import { useAuth } from '../context/AuthContext';
+
+const DARK = '#0a0a0c';
+const CARD_BG = '#121214';
+
+const fadeUp = {
+  initial: { opacity: 0, y: 24 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true },
+  transition: { duration: 0.7 }
+};
 
 export default function BusinessServices({ setActiveTab, openConsultationModal }) {
-  const [openFaqIndex, setOpenFaqIndex] = useState(0);
-  const [activeSector, setActiveSector] = useState('talent-acquisition');
+  const { openPaymentForService } = useAuth();
+  const [activeCategoryIndex, setActiveCategoryIndex] = useState(0);
+  const [membershipModalOpen, setMembershipModalOpen] = useState(false);
+  const [membershipTierSelected, setMembershipTierSelected] = useState('Employer Membership');
+  const [membershipSubmitted, setMembershipSubmitted] = useState(false);
 
-  // References for smooth scrolling to cards
-  const cardsContainerRef = useRef(null);
-  const cardRefs = {
-    'talent-acquisition': useRef(null),
-    'workforce-strategy': useRef(null),
-    'workforce-development': useRef(null)
-  };
-
-  const toggleFaq = (index) => {
-    setOpenFaqIndex(openFaqIndex === index ? null : index);
-  };
-
-  // Sector Data without numbers or impact text
-  const sectors = [
-    {
-      id: 'talent-acquisition',
-      label: 'Talent Acquisition Solutions',
-      color: '#84cc16', // Lime Green
-      hoverColor: '#a3e635',
-      textColor: '#0f172a',
-      cardIndex: 0
-    },
-    {
-      id: 'workforce-strategy',
-      label: 'Workforce Strategy & Consulting',
-      color: '#6366f1', // Indigo
-      hoverColor: '#818cf8',
-      textColor: '#ffffff',
-      cardIndex: 1
-    },
-    {
-      id: 'workforce-development',
-      label: 'Workforce Development & Training',
-      color: '#f43f5e', // Rose / Pink
-      hoverColor: '#fb7185',
-      textColor: '#ffffff',
-      cardIndex: 2
-    }
-  ];
-
-  // Images for the Picture 3 cards design
-  const cardImages = [
-    '/extra-images/pexels-cottonbro-6804068.jpg',
-    '/extra-images/pexels-edmond-dantes-8068875.jpg',
-    '/extra-images/pexels-mikhail-nilov-8101571.jpg'
-  ];
-
-  const handleSectorClick = (sectorId) => {
-    setActiveSector(sectorId);
-    const targetRef = cardRefs[sectorId];
-    if (targetRef && targetRef.current) {
-      targetRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    } else if (cardsContainerRef.current) {
-      cardsContainerRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
-
-  const handleContactNavigation = () => {
-    if (setActiveTab) {
-      setActiveTab('contact');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (openConsultationModal) {
-      openConsultationModal();
+  const handleAction = (ctaType, serviceName) => {
+    if (ctaType === 'signup') {
+      setMembershipTierSelected(serviceName);
+      setMembershipModalOpen(true);
+    } else {
+      if (openConsultationModal) {
+        openConsultationModal();
+      } else if (setActiveTab) {
+        setActiveTab('contact');
+      }
     }
   };
 
   return (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
       transition={{ duration: 0.4 }}
-      className="space-y-16 pb-24 text-slate-900 dark:text-white"
+      className="min-h-screen pb-28 bg-[#000000] text-zinc-100 bg-luxury-grid-dark"
     >
-      
-      {/* Header Section (Padding handled to sit cleanly below fixed navbar) */}
-      <section className="relative pt-28 sm:pt-36 lg:pt-40 pb-4 text-center overflow-hidden">
-        <div className="max-w-4xl mx-auto px-4 relative z-10 space-y-4">
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-bold tracking-wide">
-            <Building2 className="w-4 h-4" />
-            <span>Corporate Capabilities & Workforce Suite</span>
-          </span>
+      {/* ── 1. HERO BANNER (EXECUTIVE BLACK & WHITE) ── */}
+      <section className="relative pt-36 sm:pt-44 lg:pt-52 pb-16 text-center overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none" style={{
+          background: `radial-gradient(ellipse 70% 50% at 50% 0%, rgba(255,255,255,0.06) 0%, transparent 70%)`
+        }} />
 
-          <h1 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
-            Workforce Strategy, Talent Acquisition & <br className="hidden sm:inline" />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-400">
-              Training Solutions
+        <motion.div {...fadeUp} className="max-w-4xl mx-auto px-6 relative z-10 space-y-6">
+          <div className="flex items-center justify-center gap-3">
+            <span className="luxury-pill-badge">
+              Business Solutions &bull; Employers &amp; Executives
             </span>
+          </div>
+
+          <h1 className="font-serif-luxury text-4xl sm:text-6xl lg:text-7xl leading-tight text-white tracking-tight">
+            You Have A Business To Grow.<br />
+            <span className="text-zinc-400">We Have Solutions To Help Grow It.</span>
           </h1>
 
-          <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto font-medium">
-            Help employers find and hire the right people quickly and effectively while building sustainable workforce plans that support long-term business growth.
+          <p className="text-sm sm:text-base leading-relaxed max-w-2xl mx-auto text-zinc-400">
+            Start with the problem. Find the solution. You don't have to solve it alone. From ongoing candidate pipelines to fractional HR and operational leadership, discover the right pathway for your organization.
           </p>
-        </div>
-      </section>
 
-      {/* Enlarged Inverted Concentric Arc Chart Section - NO CONTAINER BACKGROUND */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 pt-4 pb-8">
-        <div className="flex flex-col items-center space-y-8">
-          
-          {/* Top Interactive Pill Selector with Ample Padding */}
-          <div className="flex flex-wrap justify-center gap-3 max-w-4xl px-2 py-2 z-20">
-            {sectors.map((sector) => {
-              const isSelected = activeSector === sector.id;
-              return (
-                <button
-                  key={sector.id}
-                  onClick={() => handleSectorClick(sector.id)}
-                  onMouseEnter={() => setActiveSector(sector.id)}
-                  className={`px-5 py-2.5 rounded-full border transition-all duration-300 flex items-center gap-3 cursor-pointer ${
-                    isSelected 
-                      ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 border-emerald-500 shadow-xl scale-105 font-extrabold ring-2 ring-emerald-400' 
-                      : 'bg-slate-100 text-slate-800 dark:bg-slate-800/90 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:scale-105 font-bold shadow-sm'
-                  }`}
-                >
-                  <span 
-                    className="w-3.5 h-3.5 rounded-full shrink-0 shadow-sm"
-                    style={{ backgroundColor: sector.color }}
-                  />
-                  <span className="text-xs sm:text-sm">{sector.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Micro-Instruction */}
-          <div className="flex items-center gap-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-            <MousePointerClick className="w-4 h-4 animate-bounce" />
-            <span>Click any service arc below to jump down to detailed service cards</span>
-          </div>
-
-          {/* Big Inverted Concentric Arc Chart Graphic - Transparent Background */}
-          <div className="w-full max-w-8xl aspect-4/3 sm:aspect-square relative flex justify-center items-center p-4 sm:p-16">
-            
-            <svg 
-              viewBox="0 0 600 600" 
-              className="w-full h-full cursor-pointer select-none overflow-visible drop-shadow-2xl"
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 pt-2">
+            <button
+              onClick={() => {
+                if (setActiveTab) setActiveTab('assessment');
+              }}
+              className="luxury-btn-primary w-full sm:w-auto flex items-center justify-center gap-2 cursor-pointer"
             >
-              <defs>
-                {/* Glow Filter for Active Arc Segment */}
-                <filter id="arc-glow-large-inverted" x="-20%" y="-20%" width="140%" height="140%">
-                  <feGaussianBlur stdDeviation="8" result="blur" />
-                  <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                </filter>
+              <span>Take The 3-Minute Assessment</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
 
-                {/* Counter-Clockwise Text Paths for Upright Legible Curved Text */}
-                {/* Outer Arc Midline (R = 482.5) */}
-                <path id="text-path-outer-inv" d="M 0 482.5 A 482.5 482.5 0 0 0 482.5 0" />
-                {/* Middle Arc Midline (R = 310) */}
-                <path id="text-path-middle-inv" d="M 0 310 A 310 310 0 0 0 310 0" />
-                {/* Inner Arc Midline (R = 140) */}
-                <path id="text-path-inner-inv" d="M 0 140 A 140 140 0 0 0 140 0" />
-              </defs>
+            <button
+              onClick={() => {
+                if (openConsultationModal) openConsultationModal();
+                else if (setActiveTab) setActiveTab('contact');
+              }}
+              className="luxury-btn-secondary w-full sm:w-auto justify-center cursor-pointer"
+            >
+              Book A Strategy Consult
+            </button>
+          </div>
+        </motion.div>
+      </section>
 
-              {/* 1. Outer Arc Sector - Talent Acquisition Solutions (Lime Green ON TOP) */}
-              <g 
-                onClick={() => handleSectorClick('talent-acquisition')}
-                onMouseEnter={() => setActiveSector('talent-acquisition')}
-                className="transition-all duration-300 group cursor-pointer"
-              >
-                <path
-                  d="M 0 570 A 570 570 0 0 0 570 0 L 395 0 A 395 395 0 0 1 0 395 Z"
-                  fill={activeSector === 'talent-acquisition' ? '#a3e635' : '#84cc16'}
-                  stroke="#ffffff"
-                  strokeWidth="3.5"
-                  className="transition-all duration-300 hover:brightness-110"
-                  filter={activeSector === 'talent-acquisition' ? "url(#arc-glow-large-inverted)" : "none"}
-                />
-                
-                {/* Service Name Text Injected Inside Outer Green Arc */}
-                <text 
-                  fill="#0f172a" 
-                  fontSize="21" 
-                  fontWeight="900" 
-                  letterSpacing="0.05em"
-                  className="pointer-events-none uppercase"
-                >
-                  <textPath href="#text-path-outer-inv" startOffset="50%" textAnchor="middle">
-                    Talent Acquisition Solutions
-                  </textPath>
-                </text>
-              </g>
-
-              {/* 2. Middle Arc Sector - Workforce Strategy & Consulting (Indigo) */}
-              <g 
-                onClick={() => handleSectorClick('workforce-strategy')}
-                onMouseEnter={() => setActiveSector('workforce-strategy')}
-                className="transition-all duration-300 group cursor-pointer"
-              >
-                <path
-                  d="M 0 390 A 390 390 0 0 0 390 0 L 230 0 A 230 230 0 0 1 0 230 Z"
-                  fill={activeSector === 'workforce-strategy' ? '#818cf8' : '#6366f1'}
-                  stroke="#ffffff"
-                  strokeWidth="3.5"
-                  className="transition-all duration-300 hover:brightness-110"
-                  filter={activeSector === 'workforce-strategy' ? "url(#arc-glow-large-inverted)" : "none"}
-                />
-
-                {/* Service Name Text Injected Inside Middle Indigo Arc */}
-                <text 
-                  fill="#ffffff" 
-                  fontSize="17" 
-                  fontWeight="900" 
-                  letterSpacing="0.04em"
-                  className="pointer-events-none uppercase"
-                >
-                  <textPath href="#text-path-middle-inv" startOffset="50%" textAnchor="middle">
-                    Workforce Strategy & Consulting
-                  </textPath>
-                </text>
-              </g>
-
-              {/* 3. Inner Arc Sector - Workforce Development & Training (Rose / Coral) */}
-              <g 
-                onClick={() => handleSectorClick('workforce-development')}
-                onMouseEnter={() => setActiveSector('workforce-development')}
-                className="transition-all duration-300 group cursor-pointer"
-              >
-                <path
-                  d="M 0 225 A 225 225 0 0 0 225 0 L 0 0 Z"
-                  fill={activeSector === 'workforce-development' ? '#fb7185' : '#f43f5e'}
-                  stroke="#ffffff"
-                  strokeWidth="0.5"
-                  className="transition-all duration-300 hover:brightness-110"
-                  filter={activeSector === 'workforce-development' ? "url(#arc-glow-large-inverted)" : "none"}
-                />
-
-                {/* Service Name Text Injected Inside Inner Rose Arc - Perfectly centered without overflow */}
-                <text 
-                  fill="#ffffff" 
-                  fontSize="9.5" 
-                  fontWeight="900" 
-                  letterSpacing="0.02em"
-                  className="pointer-events-none uppercase"
-                >
-                  <textPath href="#text-path-inner-inv" startOffset="50%" textAnchor="middle">
-                    Workforce Development & Training
-                  </textPath>
-                </text>
-              </g>
-
-              {/* Clean Outer Frame Lines */}
-              <line x1="0" y1="0" x2="600" y2="0" stroke="currentColor" strokeWidth="4" className="text-slate-800 dark:text-slate-200 opacity-30" />
-              <line x1="0" y1="0" x2="0" y2="600" stroke="currentColor" strokeWidth="4" className="text-slate-800 dark:text-slate-200 opacity-30" />
-            </svg>
-
+      {/* ── 1B. EXECUTIVE COLLABORATIVE ROUNDTABLE SHOWCASE ── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 -mt-4 mb-6">
+        <div className="relative rounded-2xl sm:rounded-[32px] overflow-hidden border border-white/10 shadow-2xl bg-[#0a0a0c] grid grid-cols-1 lg:grid-cols-12 items-center">
+          <div className="lg:col-span-7 h-[260px] sm:h-[400px] relative overflow-hidden">
+            <img 
+              src="/extra-images/pexels-edmond-dantes-8068875.jpg" 
+              alt="MFSC Executive Strategic Workforce Collaboration"
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#0a0a0c]/90 hidden lg:block" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0c] via-transparent to-transparent lg:hidden" />
+            
+            <div className="absolute bottom-4 left-4 bg-black/80 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/15 text-white text-[11px] font-mono flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span>Executive Workforce Operations // Gulf Coast</span>
+            </div>
           </div>
 
+          <div className="lg:col-span-5 p-5 sm:p-8 lg:p-10 space-y-4 text-left">
+            <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-zinc-400 block">
+              Strategic Advisory &bull; Enterprise Solutions
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-serif-luxury font-light text-white leading-snug">
+              Collaborative Talent Bench &amp; Fractional Leadership
+            </h2>
+            <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+              We deploy vetted healthcare, industrial, and HR professionals directly into your leadership meetings, project sites, and facility shifts with 100% employer liability protection.
+            </p>
+            <div className="pt-2 flex flex-wrap gap-2 text-[10px] font-mono text-zinc-400">
+              <span className="px-2.5 py-1 rounded bg-white/5 border border-white/10">Full W-2 Shield</span>
+              <span className="px-2.5 py-1 rounded bg-white/5 border border-white/10">Zero Placement Friction</span>
+              <span className="px-2.5 py-1 rounded bg-white/5 border border-white/10">Rapid 48hr Response</span>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Picture 3 Design: Frosted Glassmorphism Cards Section */}
-      <section ref={cardsContainerRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 pt-4">
+      {/* ── 2. PROBLEM-TO-SOLUTION SERVICES ASYMMETRIC BENTO GRID ── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 py-10 sm:py-12 space-y-12 sm:space-y-16">
         
-        <div className="text-center space-y-2">
-          
-          <h2 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
-            Explore Business Service Solutions
-          </h2>
-          <p className="text-slate-600 dark:text-slate-400 text-sm max-w-xl mx-auto font-medium">
-            Clicking any solution button connects directly to our contact & consultation form.
-          </p>
+        {/* Category Navigation Pills */}
+        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+          {BLUEPRINT_BUSINESS_CATEGORIES.map((cat, idx) => (
+            <button
+              key={cat.id}
+              onClick={() => {
+                setActiveCategoryIndex(idx);
+                const el = document.getElementById(cat.id);
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+              className={`px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full text-[11px] sm:text-xs font-mono font-bold tracking-wider uppercase border transition-all cursor-pointer ${
+                activeCategoryIndex === idx
+                  ? 'border-white bg-white text-black shadow-lg'
+                  : 'border-white/10 bg-white/5 text-zinc-300 hover:border-white/30 hover:bg-white/10'
+              }`}
+            >
+              <span className="opacity-60 mr-1.5">{cat.categoryNumber}.</span>
+              {cat.categoryTitle}
+            </button>
+          ))}
         </div>
 
-        {/* 3-Card Grid Layout (Picture 3 aesthetic) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {BUSINESS_SERVICES_SUITE.map((suite, index) => {
-            const sector = sectors[index];
-            const isHighlighted = activeSector === sector.id;
-            const imgPath = cardImages[index];
-
-            return (
-              <motion.div
-                key={suite.id}
-                ref={cardRefs[sector.id]}
-                whileHover={{ y: -8, scale: 1.02 }}
-                transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-                className={`relative rounded-[32px] overflow-hidden flex flex-col justify-between transition-all duration-300 shadow-xl ${
-                  isHighlighted 
-                    ? 'ring-2 ring-emerald-400 shadow-emerald-500/20' 
-                    : 'border border-slate-800/80 hover:border-slate-700'
-                }`}
-                style={{
-                  background: 'linear-gradient(180deg, rgba(15, 23, 42, 0.95) 0%, rgba(10, 16, 26, 0.98) 50%, rgba(6, 12, 18, 1) 100%)'
-                }}
-              >
-                
-                {/* Top Half Image Header with Soft Gradient Fade Overlay */}
-                <div className="relative h-56 w-full overflow-hidden">
-                  <img
-                    src={imgPath}
-                    alt={suite.title}
-                    className="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-110"
-                  />
-                  {/* Gradient overlay blending photo into dark card body */}
-                  <div className="absolute inset-0 bg-gradient-to-b from-slate-950/20 via-slate-950/60 to-[#0a101a]" />
-
-                  {/* Top Badge Overlay */}
-                  <div className="absolute top-4 left-4 right-4 flex justify-between items-center z-10">
-                    <span className="px-3 py-1 rounded-full text-[11px] font-black tracking-wider uppercase text-white bg-slate-900/80 backdrop-blur-md border border-white/10 shadow-md">
-                      Pillar 0{index + 1}
+        {/* Detailed Category Sections */}
+        <div className="space-y-10 sm:space-y-16">
+          {BLUEPRINT_BUSINESS_CATEGORIES.map((cat, idx) => (
+            <motion.div
+              key={cat.id}
+              id={cat.id}
+              {...fadeUp}
+              className="p-5 sm:p-8 lg:p-12 rounded-2xl sm:rounded-[32px] border border-white/10 relative overflow-hidden space-y-6 sm:space-y-8 bg-[#0a0a0c] shadow-2xl"
+            >
+              {/* Category Header Row */}
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-white/10 pb-6">
+                <div>
+                  <div className="flex items-center gap-3 mb-2">
+                    <span className="w-8 h-8 rounded-full border border-white/20 flex items-center justify-center text-xs font-mono font-bold bg-white/10 text-white">
+                      {cat.categoryNumber}
                     </span>
-                    <span 
-                      className="px-3.5 py-1 rounded-full text-xs font-black text-slate-900 shadow-md"
-                      style={{ backgroundColor: sector.color }}
-                    >
-                      Core Pillar
+                    <span className="font-mono text-xs tracking-[0.2em] uppercase font-bold text-zinc-400">
+                      Category {idx + 1}
+                    </span>
+                    <span className="luxury-pill-badge">
+                      SPEC // {cat.id.toUpperCase()}
                     </span>
                   </div>
+                  <h2 className="font-serif-luxury text-2xl sm:text-4xl text-white">
+                    {cat.categoryTitle}
+                  </h2>
                 </div>
 
-                {/* Card Body Content */}
-                <div className="p-6 sm:p-7 space-y-6 flex-1 flex flex-col justify-between text-white">
-                  
-                  <div className="space-y-3">
-                    <h3 className="text-xl font-black text-white tracking-tight leading-snug">
-                      {suite.title}
-                    </h3>
-                    <p className="text-xs text-slate-300 font-medium leading-relaxed">
-                      {suite.subtitle}
+                {/* Problem Statement Box */}
+                <div className="p-4 sm:p-5 rounded-2xl border border-white/10 flex items-start gap-3.5 max-w-lg bg-white/5 relative overflow-hidden">
+                  <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-zinc-300" />
+                  <div>
+                    <span className="text-[10px] font-mono uppercase tracking-wider block text-zinc-400 mb-0.5 font-bold">
+                      The Operational Pain Point
+                    </span>
+                    <p className="text-xs sm:text-sm text-zinc-200 italic font-medium leading-relaxed">
+                      &ldquo;{cat.problem}&rdquo;
                     </p>
                   </div>
-
-                  {/* Included Services Feature Pills */}
-                  <div className="space-y-2">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400 block">
-                      Services Included
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {suite.services.map((srv, sIdx) => (
-                        <span 
-                          key={sIdx} 
-                          className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[11px] font-medium text-slate-200 flex items-center gap-1.5"
-                        >
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
-                          <span>{srv}</span>
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Client Outcomes */}
-                  <div className="space-y-2 pt-1 border-t border-white/10">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">
-                      Client Outcome
-                    </span>
-                    <div className="space-y-1.5">
-                      {suite.outcomes.map((out, oIdx) => (
-                        <div key={oIdx} className="flex items-center gap-2 text-xs font-semibold text-slate-200">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                          <span>{out}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Bottom White Pill CTA Button */}
-                  <div className="pt-4">
-                    <button
-                      onClick={handleContactNavigation}
-                      className="w-full py-3.5 px-6 rounded-full bg-white text-slate-950 font-black text-xs tracking-wide shadow-lg hover:bg-emerald-400 transition-all duration-300 transform hover:scale-[1.03] active:scale-95 flex items-center justify-center gap-2 group cursor-pointer"
-                    >
-                      <span>Inquire For Staffing Solutions</span>
-                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                    </button>
-                  </div>
-
                 </div>
+              </div>
 
-              </motion.div>
-            );
-          })}
+              {/* Asymmetric Bento Solutions Grid under this Category */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                {cat.solutions.map((sol, sIdx) => {
+                  // Asymmetric Bento sizing: alternate 7:5 and 5:7
+                  const isTwoSolutions = cat.solutions.length === 2;
+                  const colSpanClass = isTwoSolutions 
+                    ? (idx % 2 === 0 ? (sIdx === 0 ? 'lg:col-span-7' : 'lg:col-span-5') : (sIdx === 0 ? 'lg:col-span-5' : 'lg:col-span-7'))
+                    : 'lg:col-span-12 max-w-3xl mx-auto w-full';
+
+                  // Image 2 color box logic: Second text / card receives lime green background
+                  const isSecondCard = isTwoSolutions ? (sIdx === 1) : (idx % 2 === 1);
+
+                  return (
+                    <div
+                      key={sol.id}
+                      className={`${colSpanClass} rounded-2xl sm:rounded-[28px] border border-white/10 flex flex-col justify-between relative overflow-hidden bg-[#111114] hover:border-white/25 transition-all group`}
+                    >
+                      {/* Image 2 Top Color Box Header Banner */}
+                      <div className={`${
+                        isSecondCard 
+                          ? 'bg-[#a3e635] text-black shadow-sm' 
+                          : 'bg-white text-black shadow-sm'
+                      } px-5 sm:px-8 py-3.5 flex items-center justify-between font-mono text-[11px] font-bold tracking-widest uppercase`}>
+                        <span>{sol.badge}</span>
+                        <span className="text-[10px] opacity-75 font-mono font-semibold tracking-wider">{sol.tier}</span>
+                      </div>
+
+                      <div className="p-5 sm:p-8 pt-4 flex-1 flex flex-col justify-between space-y-6">
+                        <div className="space-y-4">
+                          <h3 className="font-serif-luxury text-xl sm:text-3xl font-bold text-white group-hover:text-zinc-200 transition-colors">
+                            {sol.name}
+                          </h3>
+
+                          <p className="text-xs sm:text-sm leading-relaxed text-zinc-400">
+                            {sol.description}
+                          </p>
+
+                          <div className="space-y-2.5 pt-4 border-t border-white/10">
+                            <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 block mb-1 font-bold">
+                              Key Deliverables
+                            </span>
+                            {sol.deliverables.map((item, dIdx) => (
+                              <div key={dIdx} className="flex items-start gap-2.5 text-xs text-zinc-300">
+                                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-zinc-400" />
+                                <span>{item}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="pt-6 border-t border-white/10 flex flex-col gap-2.5">
+                          <button
+                            onClick={() => handleAction(sol.ctaType, sol.name)}
+                            className="luxury-btn-primary w-full py-3.5 flex items-center justify-center gap-2 cursor-pointer shadow-lg"
+                          >
+                            {sol.ctaType === 'signup' ? (
+                              <span>{sol.ctaText}</span>
+                            ) : (
+                              <>
+                                <Calendar className="w-4 h-4" />
+                                <span>{sol.ctaText}</span>
+                              </>
+                            )}
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              openPaymentForService({
+                                id: sol.name.toLowerCase().replace(/[^a-z0-9]/g, '-'),
+                                title: sol.name,
+                                subtitle: sol.description,
+                                price: 1850,
+                                frequency: 'Monthly Retainer'
+                              });
+                              if (setActiveTab) {
+                                setActiveTab('payment');
+                                window.location.hash = 'payment';
+                                window.scrollTo({ top: 0, behavior: 'smooth' });
+                              }
+                            }}
+                            className="w-full py-2.5 px-3 rounded-full border border-white/15 hover:bg-white/10 text-zinc-300 hover:text-white font-mono text-[11px] uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer"
+                          >
+                            <CreditCard className="w-3.5 h-3.5" />
+                            <span>Retain &amp; Pay ($1,850)</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </motion.div>
+          ))}
         </div>
-
       </section>
 
-      {/* WHO WE SERVE SECTION */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-        <div className="p-8 sm:p-12 rounded-3xl bg-slate-900/90 dark:bg-[#0d1612]/90 border border-emerald-500/20 shadow-2xl backdrop-blur-xl space-y-8 text-center relative overflow-hidden text-white">
-          
-          <div className="max-w-2xl mx-auto space-y-3 relative z-10">
-            <span className="px-4 py-1.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold tracking-wider uppercase">
-              Regional Commitment
-            </span>
-            <h2 className="text-3xl font-black text-white tracking-tight">Who We Serve</h2>
-            <p className="text-slate-300 text-sm sm:text-base leading-relaxed font-medium">
-              "{WHO_WE_SERVE_INFO.text}"
+      {/* ── 3. BOTTOM CALLOUT (BLACK & WHITE HIGH-CONTRAST) ── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 py-8">
+        <motion.div
+          {...fadeUp}
+          className="p-6 sm:p-10 lg:p-14 rounded-2xl sm:rounded-[32px] border border-white/15 text-center space-y-6 relative overflow-hidden bg-[#0c0c0e] shadow-2xl"
+        >
+          <div className="max-w-2xl mx-auto space-y-3">
+            <h2 className="font-serif-luxury text-2xl sm:text-5xl text-white">
+              What's Keeping Your Business From Moving Forward?
+            </h2>
+            <p className="text-xs sm:text-base text-zinc-400 leading-relaxed">
+              Every business has challenges. People. HR. Operations. Growth. Take our quick 3-minute diagnostic assessment to identify your exact operational bottlenecks and receive a tailored MFSC solution roadmap.
             </p>
           </div>
 
-          <div className="flex flex-wrap justify-center gap-3 relative z-10">
-            {WHO_WE_SERVE_INFO.badges.map((badge, idx) => (
-              <span key={idx} className="px-5 py-2.5 rounded-full bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 font-extrabold text-xs shadow-sm flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-emerald-400" />
-                <span>{badge}</span>
-              </span>
-            ))}
-          </div>
-
-          <div className="pt-2 flex justify-center relative z-10">
+          <div className="pt-2">
             <button
-              onClick={handleContactNavigation}
-              className="px-8 py-4 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-xl flex items-center gap-2 transition-all hover:scale-105 cursor-pointer"
+              onClick={() => {
+                if (setActiveTab) setActiveTab('assessment');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="luxury-btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-3 cursor-pointer"
             >
-              <span>Connect With Our Team</span>
+              <span>Take Our 3-Minute Business Solutions Assessment</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
-
-        </div>
+        </motion.div>
       </section>
 
-      {/* MFSC FAQS SECTION */}
-      <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 pt-4">
-        <div className="text-center space-y-2">
-          <span className="px-4 py-1.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold uppercase tracking-wider">
-            Frequently Asked Questions
-          </span>
-          <h2 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">MFSC FAQs</h2>
-          <p className="text-xs font-semibold text-slate-600 dark:text-slate-400">
-            Everything you need to know about our workforce solutions and partner growth pathways.
-          </p>
-        </div>
-
-        <div className="space-y-4">
-          {FAQS.map((faq, idx) => {
-            const isOpen = openFaqIndex === idx;
-            return (
-              <div
-                key={idx}
-                className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden transition-colors shadow-sm"
+      {/* ── EMPLOYER MEMBERSHIP SIGN UP MODAL ── */}
+      <AnimatePresence>
+        {membershipModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/85 backdrop-blur-md">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="w-full max-w-lg p-5 sm:p-8 rounded-2xl sm:rounded-[28px] border border-white/15 relative shadow-2xl bg-[#0d0d10] max-h-[90vh] overflow-y-auto"
+            >
+              <button 
+                onClick={() => { setMembershipModalOpen(false); setMembershipSubmitted(false); }}
+                className="absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
               >
-                <button
-                  onClick={() => toggleFaq(idx)}
-                  className="w-full p-5 text-left flex items-center justify-between gap-4 text-sm font-bold text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
-                >
-                  <span className="flex items-center gap-3">
-                    <HelpCircle className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>{faq.question}</span>
-                  </span>
-                  {isOpen ? <ChevronUp className="w-5 h-5 text-emerald-500 shrink-0" /> : <ChevronDown className="w-5 h-5 text-slate-400 shrink-0" />}
-                </button>
+                <X className="w-5 h-5" />
+              </button>
 
-                {isOpen && (
-                  <div className="px-5 pb-5 text-xs font-medium text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-slate-800 pt-4 bg-slate-50/50 dark:bg-slate-950/40 animate-in fade-in duration-200">
-                    <p className="whitespace-pre-line">{faq.answer}</p>
+              {!membershipSubmitted ? (
+                <div className="space-y-5">
+                  <div className="flex items-center gap-2">
+                    <Building2 className="w-5 h-5 text-white" />
+                    <span className="font-mono text-xs tracking-[0.2em] uppercase text-zinc-400">
+                      Employer Membership Intake
+                    </span>
                   </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </section>
 
+                  <h3 className="font-serif-luxury text-2xl font-bold text-white">
+                    {membershipTierSelected} Sign-Up
+                  </h3>
+
+                  <p className="text-xs text-zinc-400 leading-relaxed">
+                    Gain ongoing priority access to screened candidate pipelines tailored to your facility or commercial job site. Complete the intake form below to start your membership.
+                  </p>
+
+                  <form onSubmit={(e) => { e.preventDefault(); setMembershipSubmitted(true); }} className="space-y-4 pt-2">
+                    <div>
+                      <label className="block text-[11px] font-mono tracking-wider uppercase mb-1 text-zinc-400">Company Name *</label>
+                      <input 
+                        type="text"
+                        required
+                        placeholder="e.g. Mobile Regional Hospital"
+                        className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white transition-colors"
+                      />
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-mono tracking-wider uppercase mb-1 text-zinc-400">Contact Name *</label>
+                        <input 
+                          type="text"
+                          required
+                          placeholder="Contact Name"
+                          className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white transition-colors"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-mono tracking-wider uppercase mb-1 text-zinc-400">Phone *</label>
+                        <input 
+                          type="tel"
+                          required
+                          placeholder="251-555-0100"
+                          className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white transition-colors"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-mono tracking-wider uppercase mb-1 text-zinc-400">Work Email *</label>
+                      <input 
+                        type="email"
+                        required
+                        placeholder="hr@company.com"
+                        className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white transition-colors"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="luxury-btn-primary w-full py-3.5 flex items-center justify-center gap-2 cursor-pointer shadow-lg"
+                    >
+                      <span>Proceed to Membership Activation</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  </form>
+                </div>
+              ) : (
+                <div className="py-8 text-center space-y-4">
+                  <div className="w-16 h-16 rounded-full mx-auto flex items-center justify-center border border-white/20 bg-white/10 text-white">
+                    <CheckCircle2 className="w-8 h-8" />
+                  </div>
+                  <h3 className="font-serif-luxury text-2xl text-white">
+                    Membership Request Received!
+                  </h3>
+                  <p className="text-xs text-zinc-400 max-w-sm mx-auto">
+                    An MFSC Account Executive will contact you within 24 business hours to finalize your employer requisition profile and coordinate candidate pipeline dispatch.
+                  </p>
+                  <button
+                    onClick={() => { setMembershipModalOpen(false); setMembershipSubmitted(false); }}
+                    className="mt-4 px-6 py-2.5 rounded-full text-xs font-mono uppercase tracking-wider border border-white/20 text-zinc-300 hover:text-white hover:bg-white/5 cursor-pointer"
+                  >
+                    Done
+                  </button>
+                </div>
+              )}
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }

@@ -1,770 +1,1522 @@
-import React, { useRef } from 'react';
-import { motion, useScroll } from 'framer-motion';
-import { ArrowRight, Calendar, Users, Briefcase, Award, TrendingUp, CheckCircle2, ShieldCheck, ChevronRight, ExternalLink, Check, HeartPulse, HardHat, Info, BookOpen, Quote, Target, Building2, Star, Compass, Wrench, XCircle } from 'lucide-react';
-import { FacebookIcon, InstagramIcon, LinkedinIcon } from '../components/SocialIcons';
-import { COMPANY_INFO, WHO_WE_SERVE_INDUSTRIES, HOME_PILLARS, ECOSYSTEM_BENEFITS, TESTIMONIALS, TEAM_MEMBERS } from '../data/companyData';
-import { SlidingNumber } from '@/components/animate-ui/primitives/texts/sliding-number';
-import InteractiveDashboard from '../components/InteractiveDashboard';
-import TeamSection from '../components/TeamSection';
-import Spotlight from '../components/ui/spotlight';
-import BlurFade from '../components/ui/blur-fade';
-import ShimmerButton from '../components/ui/shimmer-button';
-import { CardContainer, CardBody, CardItem } from '../components/ui/3d-card';
-import PinnedTestimonials from '../components/PinnedTestimonials';
+import React, { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence, useInView } from 'framer-motion';
+import { 
+  ChevronDown, 
+  Play, 
+  Volume2, 
+  Maximize, 
+  Settings, 
+  ArrowLeft, 
+  ArrowRight, 
+  Check,
+  Laptop,
+  Building2,
+  TrendingUp,
+  ShieldCheck,
+  CheckCircle2,
+  Award,
+  Scale,
+  HeartPulse,
+  FileCheck,
+  RotateCw,
+  Pause,
+  HardHat,
+  Clock,
+  ArrowUpRight,
+  FileText
+} from 'lucide-react';
+import { BLUEPRINT_TESTIMONIALS } from '../data/companyData';
+import HowWeCanHelpHelix from '../components/HowWeCanHelpHelix';
 
-export default function Home({ setActiveTab, openConsultationModal }) {
-  const containerRef = useRef(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end end"]
-  });
+// ── KEYBOARD TYPEWRITER HOOK ──
+function useTypewriter({
+  text = "what do you need to move forward",
+  typingSpeed = 75,
+  deletingSpeed = 35,
+  pauseDuration = 2000,
+}) {
+  const [displayText, setDisplayText] = useState('');
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => {
+    let timeout;
+
+    if (isPaused) {
+      // Blinking cursor pause for 2 full seconds once text is typed
+      timeout = setTimeout(() => {
+        setIsPaused(false);
+        setIsDeleting(true);
+      }, pauseDuration);
+      return () => clearTimeout(timeout);
+    }
+
+    if (!isDeleting) {
+      if (displayText.length < text.length) {
+        timeout = setTimeout(() => {
+          setDisplayText(text.slice(0, displayText.length + 1));
+        }, typingSpeed);
+      } else {
+        // Complete sentence typed: trigger 2-second pause with cursor blinking
+        setIsPaused(true);
+      }
+    } else {
+      if (displayText.length > 0) {
+        timeout = setTimeout(() => {
+          setDisplayText(text.slice(0, displayText.length - 1));
+        }, deletingSpeed);
+      } else {
+        // Deletion complete: pause briefly before typing again
+        timeout = setTimeout(() => {
+          setIsDeleting(false);
+        }, 400);
+      }
+    }
+
+    return () => clearTimeout(timeout);
+  }, [displayText, isDeleting, isPaused, text, typingSpeed, deletingSpeed, pauseDuration]);
+
+  return displayText;
+}
+
+// ── HERO DUAL ACTION BUTTON WITH HOVER CYCLING ICONS (💻, 🏬, 📈) ──
+function HeroActionButton({ label, onClick }) {
+  const [isHovered, setIsHovered] = useState(false);
+  const [iconIndex, setIconIndex] = useState(0);
+
+  const hoverIcons = [
+    { id: 'laptop', Icon: Laptop },      // 💻
+    { id: 'building', Icon: Building2 },  // 🏬
+    { id: 'trending', Icon: TrendingUp },  // 📈
+  ];
+
+  useEffect(() => {
+    if (!isHovered) {
+      setIconIndex(0);
+      return;
+    }
+    const timer = setInterval(() => {
+      setIconIndex((prev) => (prev + 1) % hoverIcons.length);
+    }, 550);
+    return () => clearInterval(timer);
+  }, [isHovered]);
+
+  const CurrentIcon = hoverIcons[iconIndex].Icon;
 
   return (
-    <motion.div 
-      ref={containerRef}
-      initial={{ opacity: 0, y: 15 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -15 }}
-      transition={{ duration: 0.4 }}
-      className="relative space-y-24 pb-20 text-slate-900 dark:text-white"
+    <button
+      onClick={onClick}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      className="relative min-h-[48px] h-12 sm:h-13 px-5 sm:px-8 w-full sm:w-auto bg-[#a3e635] hover:bg-[#14532d] text-slate-950 hover:text-white font-bold text-xs tracking-wider uppercase rounded-full border border-lime-400 hover:border-[#14532d] shadow-[0_10px_25px_-5px_rgba(163,230,53,0.35)] hover:shadow-[0_12px_28px_-5px_rgba(20,83,45,0.4)] transition-all duration-300 flex items-center justify-center gap-2.5 cursor-pointer group hover:scale-[1.02] active:scale-[0.98] shrink-0 text-center"
     >
-      
-      {/* 1. SHIFT FRACTIONAL STYLE HERO SECTION (EXACT MATCH TO USER'S SCREENSHOT) */}
-      <section className="relative pt-32 sm:pt-40 lg:pt-44 pb-16 overflow-hidden bg-[#FAF7F2] dark:bg-[#070b14] green-grid-bg transition-colors duration-300">
+      <span className="truncate sm:whitespace-nowrap transition-colors duration-300">{label}</span>
+      {/* Fixed icon container: preserves exact width so gap never increases or decreases */}
+      <span className="w-5 h-5 flex items-center justify-center shrink-0">
+        <AnimatePresence mode="wait">
+          {isHovered ? (
+            <motion.span
+              key={iconIndex}
+              initial={{ opacity: 0, scale: 0.6 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.6 }}
+              transition={{ duration: 0.15 }}
+              className="inline-flex items-center justify-center text-white"
+            >
+              <CurrentIcon className="w-4 h-4 text-white stroke-[2.4]" />
+            </motion.span>
+          ) : (
+            <motion.span
+              key="default-arrow"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 0.9 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
+              className="inline-flex items-center justify-center text-slate-950"
+            >
+              <ArrowUpRight className="w-4 h-4 text-slate-950 stroke-[2.4]" />
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </span>
+    </button>
+  );
+}
+
+// ── ROLLING DIAL / ODOMETER TUMBLER DIGIT COMPONENT ──
+function DialDigit({ char, isInView, delay = 0, isGold = false }) {
+  const num = parseInt(char, 10);
+  const isDigit = !isNaN(num) && char !== ' ';
+
+  const textColorClass = isGold ? "text-slate-900 dark:text-white" : "text-slate-900";
+
+  if (!isDigit) {
+    return (
+      <span className={`inline-flex items-center justify-center leading-none ${char === '.' ? 'w-[0.25em]' : 'w-[0.45em]'} ${textColorClass}`}>
+        {char}
+      </span>
+    );
+  }
+
+  // 3 complete cycles of 0-9 (30 items total).
+  // Travels 20 positions to land on 20 + targetDigit with mechanical momentum.
+  const digitsList = [
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9
+  ];
+  const targetIndex = 20 + num;
+
+  return (
+    <span className={`relative inline-block h-[1.25em] w-[0.62em] overflow-hidden align-middle select-none ${textColorClass}`}>
+      {/* Top & bottom subtle cylinder gradient fade for 3D dial tumbler look */}
+      <span className="pointer-events-none absolute inset-x-0 top-0 h-1.5 sm:h-2 bg-gradient-to-b from-white via-white/80 to-transparent z-10" />
+      <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1.5 sm:h-2 bg-gradient-to-t from-white via-white/80 to-transparent z-10" />
+
+      <motion.span
+        className="flex flex-col absolute left-0 right-0 top-0 font-mono"
+        initial={{ y: "0%" }}
+        animate={{ y: isInView ? `-${(targetIndex / digitsList.length) * 100}%` : "0%" }}
+        transition={{
+          duration: 1.8 + delay * 0.12,
+          ease: [0.16, 1, 0.3, 1], // Decelerating tumbler friction
+        }}
+      >
+        {digitsList.map((d, i) => (
+          <span 
+            key={i} 
+            className="h-[1.25em] flex items-center justify-center leading-none text-center"
+          >
+            {d}
+          </span>
+        ))}
+      </motion.span>
+    </span>
+  );
+}
+
+function DialCounter({ text, suffix = "", isInView, highlightAfterSlash = false }) {
+  const characters = text.split('');
+  let pastSlash = false;
+
+  return (
+    <span className="inline-flex items-center font-mono font-bold tracking-tight">
+      {characters.map((char, idx) => {
+        if (char === '/') {
+          pastSlash = true;
+        }
+        const isGold = highlightAfterSlash && (char === '/' || pastSlash);
+        return (
+          <DialDigit
+            key={idx}
+            char={char}
+            isInView={isInView}
+            delay={idx}
+            isGold={isGold}
+          />
+        );
+      })}
+      {suffix && (
+        <span className="text-slate-900 dark:text-white ml-0.5">{suffix}</span>
+      )}
+    </span>
+  );
+}
+
+// ── AWARD WINNING STANDARDS DATA & ROLLING DIAL COMPONENT ──
+const AWARD_STANDARDS = [
+  {
+    num: "01",
+    tag: "OSHA COMPLIANCE",
+    title: "OSHA 1910 / 1926",
+    subtitle: "Certified Site Safety & Federal Protocol",
+    description: "Strict adherence to general industry and construction safety protocols, certified PPE enforcement, and proactive on-site hazard containment across Alabama and Gulf Coast facilities.",
+    authority: "U.S. Department of Labor / OSHA",
+    stat: "Zero-Deficiency Protocol",
+    badge: "Certified Site Safety",
+    icon: ShieldCheck
+  },
+  {
+    num: "02",
+    tag: "FEDERAL CLEARANCE",
+    title: "E-Verify Federal Partner",
+    subtitle: "DHS & SSA Pre-Employment Verification",
+    description: "Direct real-time integration with DHS and SSA databases ensuring 100% legal right-to-work verification prior to candidate assignment with comprehensive Form I-9 clearance.",
+    authority: "U.S. Citizenship & Immigration (USCIS)",
+    stat: "100% I-9 Clearance",
+    badge: "Designated Agent",
+    icon: CheckCircle2
+  },
+  {
+    num: "03",
+    tag: "TALENT GOVERNANCE",
+    title: "SHRM Aligned Standards",
+    subtitle: "Ethical HR Management & Retention",
+    description: "Workforce governance benchmarked against Society for Human Resource Management ethics, transparent compensation structures, and proven employee retention models.",
+    authority: "SHRM Standards Board",
+    stat: "Top 5% Regional Retention",
+    badge: "HR Best Practices",
+    icon: Award
+  },
+  {
+    num: "04",
+    tag: "CIVIL RIGHTS COMPLIANCE",
+    title: "Equal Opportunity Employer",
+    subtitle: "Title VII Defensible Hiring Procedures",
+    description: "Defensible, merit-based candidate assessment and placement frameworks guaranteeing equal access across all federally protected classes without institutional bias.",
+    authority: "EEOC Regulatory Framework",
+    stat: "100% Defensible Sourcing",
+    badge: "Title VII Defensible",
+    icon: Scale
+  },
+  {
+    num: "05",
+    tag: "CLINICAL CREDENTIALING",
+    title: "Alabama Board of Nursing",
+    subtitle: "Primary-Source Licensure Verification",
+    description: "Continuous real-time primary-source verification of active nursing and healthcare credentials, multistate licensure validation, and zero-latency background audits.",
+    authority: "State Regulatory Boards",
+    stat: "< 24hr Credential Cleared",
+    badge: "Primary Audited",
+    icon: HeartPulse
+  },
+  {
+    num: "06",
+    tag: "LIABILITY PROTECTION",
+    title: "Statutory W-2 Shield",
+    subtitle: "Complete Employer of Record Protection",
+    description: "Complete employer liability coverage, managing federal/state tax remittances, unemployment insurance, and robust statutory workers' compensation protection.",
+    authority: "Statutory Employer Framework",
+    stat: "Full Statutory Coverage",
+    badge: "Comprehensive Shield",
+    icon: FileCheck
+  }
+];
+
+function StandardsDialWheel({
+  standards,
+  activeIndex,
+  onSelectIndex,
+  isRolling,
+  setIsRolling
+}) {
+  const cx = -20; // Center X of arc
+  const cy = 290; // Center Y of arc (half of 580)
+  const radius = 295; // Radius of arc - Made bigger & clean
+  const angleStep = 28; // Angular degrees between each standard
+
+  return (
+    <div 
+      className="relative w-full h-[520px] sm:h-[580px] flex items-center select-none overflow-visible"
+      onMouseEnter={() => setIsRolling(false)}
+      onMouseLeave={() => setIsRolling(true)}
+    >
+      {/* SVG Arc Guide Line */}
+      <svg className="absolute inset-0 w-full h-full pointer-events-none overflow-visible">
+        <path
+          d={`M ${cx + radius * Math.cos((-72 * Math.PI) / 180)} ${cy + radius * Math.sin((-72 * Math.PI) / 180)} A ${radius} ${radius} 0 0 1 ${cx + radius * Math.cos((72 * Math.PI) / 180)} ${cy + radius * Math.sin((72 * Math.PI) / 180)}`}
+          fill="none"
+          stroke="#cbd5e1"
+          strokeWidth="2"
+          strokeDasharray="4 4"
+        />
+      </svg>
+
+      {/* Rotating Dial Items along the Arc */}
+      <div className="relative w-full h-full">
+        {standards.map((item, idx) => {
+          let diff = idx - activeIndex;
+          while (diff < -standards.length / 2) diff += standards.length;
+          while (diff > standards.length / 2) diff -= standards.length;
+
+          const isActive = diff === 0;
+          const isNear = Math.abs(diff) <= 2;
+          const angleDeg = diff * angleStep;
+          const angleRad = (angleDeg * Math.PI) / 180;
+
+          const x = cx + radius * Math.cos(angleRad);
+          const y = cy + radius * Math.sin(angleRad);
+          const rotDeg = angleDeg * 0.7; // Tangent rotation tilt matching curve
+
+          const opacity = isActive ? 1 : Math.abs(diff) === 1 ? 0.45 : Math.abs(diff) === 2 ? 0.22 : 0;
+          const scale = isActive ? 1.08 : 0.88;
+
+          if (!isNear && !isActive) return null;
+
+          return (
+            <motion.div
+              key={item.num}
+              onClick={() => onSelectIndex(idx)}
+              className="absolute left-0 top-0 cursor-pointer group"
+              initial={false}
+              animate={{
+                x: x - 6,
+                y: y - 28,
+                rotate: rotDeg,
+                opacity: opacity,
+                scale: scale,
+              }}
+              transition={{
+                duration: 0.75,
+                ease: [0.16, 1, 0.3, 1], // Decelerating mechanical tumbler easing
+              }}
+              style={{
+                transformOrigin: "left center",
+              }}
+            >
+              {/* Tick Dot on Arc Line */}
+              <div className="absolute -left-2.5 top-1/2 -translate-y-1/2 flex items-center justify-center">
+                <div 
+                  className={`rounded-full transition-all duration-300 ${
+                    isActive 
+                      ? "w-4 h-4 bg-slate-900 ring-4 ring-slate-300 shadow-lg" 
+                      : "w-2.5 h-2.5 bg-slate-300 group-hover:bg-slate-600"
+                  }`} 
+                />
+              </div>
+
+              {/* Number and Label Row */}
+              <div className="flex items-center gap-5 pl-5">
+                {/* Dial Number (Technical monospaced typography with slashed-zero) */}
+                <span 
+                  className={`font-mono font-black tracking-tight transition-colors duration-300 ${
+                    isActive 
+                      ? "text-5xl sm:text-6xl text-slate-900 drop-shadow-sm" 
+                      : "text-2xl sm:text-3xl text-slate-300 font-semibold group-hover:text-slate-500"
+                  }`}
+                  style={{ fontFeatureSettings: "'zero' 1" }}
+                >
+                  {item.num}
+                </span>
+
+                {/* Active Item Title & Subtitle Beside the Dial Number */}
+                {isActive && (
+                  <motion.div
+                    initial={{ opacity: 0, x: -12 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.35, delay: 0.08 }}
+                    className="space-y-0.5 text-left max-w-[240px] sm:max-w-[280px]"
+                  >
+                    <div className="text-[11px] font-bold text-slate-500 uppercase tracking-widest font-mono">
+                      {item.tag}
+                    </div>
+                    <div className="text-base sm:text-lg font-bold text-slate-900 leading-snug font-cinzel">
+                      {item.title}
+                    </div>
+                    <div className="text-xs text-slate-500 leading-tight hidden sm:block">
+                      {item.subtitle}
+                    </div>
+                  </motion.div>
+                )}
+              </div>
+            </motion.div>
+          );
+        })}
+      </div>
+
+      {/* Step Indicator (bottom-left) - Clean and Minimal */}
+      <div className="absolute bottom-2 left-4 text-xs font-mono text-slate-400">
+        <span className="font-bold text-slate-900 text-sm">{standards[activeIndex].num}</span> / {String(standards.length).padStart(2, '0')}
+      </div>
+    </div>
+  );
+}
+
+// ── 3D STACKED DECK COMPONENT (IMAGE 4 DESIGN: SLIDING DOWN DECK CARDS) ──
+function StandardsStackedDeck({
+  standards,
+  activeIndex,
+  onSelectIndex
+}) {
+  const activeStandard = standards[activeIndex];
+
+  // 3 preview cards stacked in 3D perspective behind the active card
+  const stackOffsets = [
+    { y: -36, scale: 0.88, zIndex: 1, opacity: 0.35, blur: 'blur-[1px]' },
+    { y: -26, scale: 0.92, zIndex: 2, opacity: 0.55, blur: 'blur-[0.5px]' },
+    { y: -14, scale: 0.96, zIndex: 3, opacity: 0.8, blur: 'blur-0' }
+  ];
+
+  return (
+    <div className="space-y-6 text-left pl-0 lg:pl-2">
+      {/* Section Header */}
+      <div className="space-y-2">
+        <div className="flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-slate-900" />
+          <span className="text-xs uppercase tracking-wider font-bold text-slate-700 block font-mono">
+            Recognized Standards &amp; Compliance
+          </span>
+        </div>
+        <h2 className="font-serif-luxury text-3xl sm:text-4xl lg:text-5xl font-light text-slate-900 leading-tight">
+          Award Winning Standards<span className="text-slate-400">.</span>
+        </h2>
+        <p className="text-xs sm:text-sm text-slate-600 font-normal leading-relaxed">
+          Our commitment to excellence and unwavering dedication to our clients have earned us prestigious accolades across the Gulf Coast staffing industry.
+        </p>
+      </div>
+
+      {/* 3D Stacked Deck Container (Image 4 Design) */}
+      <div className="relative pt-10 pb-2 select-none" style={{ perspective: '1200px' }}>
         
-        {/* Aceternity Spotlight Beam Effect */}
-        <Spotlight className="-top-40 left-0 md:left-60 md:-top-20 pointer-events-none" fill="emerald" />
+        {/* Background Stacked Card Layers in 3D Perspective (receding upward like Image 4) */}
+        {stackOffsets.map((layer, idx) => {
+          const targetIndex = (activeIndex + (idx + 1)) % standards.length;
+          const previewStd = standards[targetIndex];
+          const isLime = idx % 2 === 1;
 
-        {/* Subtle Ambient Background Gradients */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-emerald-500/10 rounded-full blur-[120px] pointer-events-none"></div>
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 text-center space-y-6">
-          
-          {/* Top Pill Badge (Exact Shift Fractional Style) */}
-          <motion.div 
-            initial={{ opacity: 0, y: 22 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="inline-flex items-center gap-2 px-5 py-4 rounded-full border border-emerald-500/40 bg-emerald-50/90 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 text-[11px] sm:text-xs font-black uppercase tracking-wider shadow-sm"
-          >
-            <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
-            <span>GET THE BEST-IN-CLASS HR & WORKFORCE CAPABILITY WITHOUT COMMITTING TO A FULL-TIME HIRE</span>
-          </motion.div>
-
-          {/* Main Headline (Exact Shift Fractional Style) */}
-          <motion.h1 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-slate-900 dark:text-white leading-[1.08] max-w-5xl mx-auto"
-          >
-            <span className="text-emerald-600 dark:text-emerald-400">Uncompromised</span> HR and Recruiting, Without the Wrong Hire
-          </motion.h1>
-
-          {/* Action Buttons (Solid Color Primary Button for Maximum Contrast) */}
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-4"
-          >
-            <button
-              onClick={openConsultationModal}
-              className="w-full sm:w-auto px-8 py-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs sm:text-sm uppercase tracking-wider shadow-xl hover:scale-105 transition-all duration-200 border border-emerald-600 flex items-center justify-center gap-2 cursor-pointer"
+          return (
+            <div
+              key={`stack-layer-${idx}`}
+              className={`absolute left-0 right-0 top-0 h-[360px] rounded-[32px] border border-slate-200/90 bg-white shadow-lg pointer-events-none transition-all duration-500 overflow-hidden ${layer.blur}`}
+              style={{
+                transform: `translateY(${layer.y}px) scale(${layer.scale})`,
+                zIndex: layer.zIndex,
+                opacity: layer.opacity,
+              }}
             >
-              <span className="text-white">BOOK A DISCOVERY CALL</span>
-              <ArrowRight className="w-4 h-4 text-white" />
-            </button>
-
-            <button
-              onClick={() => setActiveTab('contact')}
-              className="w-full sm:w-auto px-8 py-4 rounded-xl border-2 border-slate-900 dark:border-white bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-black text-xs sm:text-sm uppercase tracking-wider hover:scale-105 transition-all duration-200 shadow-md"
-            >
-              GET IN TOUCH
-            </button>
-          </motion.div>
-
-          {/* Subtitle Paragraph (Exact Shift Fractional Style) */}
-          <motion.p 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            className="text-slate-700 dark:text-slate-300 text-xs sm:text-sm max-w-3xl mx-auto font-semibold leading-relaxed pt-2"
-          >
-            Moving Forward Solutions Co. provides HR and recruiting as a managed fractional service for growing businesses. You get a fractional HR lead backed by a bench of experienced HR professionals, deployed as needed. Pay only for productive work delivered - and cancel anytime.
-          </motion.p>
-
-          {/* Text Link with Arrow (Exact Shift Fractional Style) */}
-          <motion.div 
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.35 }}
-            className="pt-1"
-          >
-            <button
-              onClick={() => setActiveTab('about')}
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-black text-slate-900 dark:text-white underline underline-offset-4 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors"
-            >
-              <span>Explore How It Works</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </motion.div>
-
-          {/* HERO TEAM MEMBER HEADSHOTS GALLERY (EXACT MATCH TO SHIFT FRACTIONAL SCREENSHOT) */}
-          <div className="relative pt-12 sm:pt-16 pb-6">
-            
-            {/* Floating Starburst Ribbon Badge (Exact Shift Fractional Style) */}
-            <motion.div 
-              whileHover={{ rotate: 0, scale: 1.1 }}
-              transition={{ type: "spring", stiffness: 300 }}
-              className="absolute top-4 right-1/4 sm:right-1/3 z-40 cursor-pointer hidden sm:block"
-              onClick={openConsultationModal}
-            >
-              <div className="relative w-24 sm:w-28 h-24 sm:h-28 bg-emerald-600 text-white font-black text-[9px] uppercase tracking-wider text-center flex items-center justify-center p-3 rounded-full border-4 border-white dark:border-slate-900 shadow-2xl rotate-12">
-                <span>GET THE FREE WORKFORCE GUIDE</span>
-              </div>
-            </motion.div>
-
-            {/* Team Headshot Multi-Card Grid Container */}
-            <div className="flex flex-wrap items-end justify-center gap-3 sm:gap-5 max-w-6xl mx-auto relative z-10">
-              
-              {/* Card 1: Far Left Photo */}
-              <div className="hidden md:block overflow-hidden rounded-3xl border-4 border-white dark:border-slate-800 shadow-xl group">
-                <img
-                  src="/team/Brand Identity/Team Headshots/3 (2).PNG"
-                  alt="Moving Forward Staffing Team Member"
-                  className="w-44 sm:w-52 lg:w-56 h-64 sm:h-72 lg:h-76 object-cover object-top group-hover:scale-105 transition-transform duration-300"
-                />
-              </div>
-
-              {/* Card 2: Left-Center Photo (Executive Group Photo) */}
-              <div className="overflow-hidden rounded-3xl border-4 border-white dark:border-slate-800 shadow-xl group">
-                <img
-                  src="/team/Brand Identity/Team Headshots/1 (1).PNG"
-                  alt="Moving Forward Staffing Executive Leadership Team"
-                  className="w-48 sm:w-60 lg:w-68 h-76 sm:h-88 lg:h-96 object-cover object-top group-hover:scale-105 transition-transform duration-300"
-                />
-              </div>
-
-              {/* Card 3: Center Featured Photo */}
-              <div className="overflow-hidden rounded-3xl border-4 border-white dark:border-slate-800 shadow-2xl group relative z-20">
-                <img
-                  src="/team/Brand Identity/Team Headshots/5 (1).PNG"
-                  alt="Moving Forward Staffing Team Specialist"
-                  className="w-56 sm:w-72 lg:w-80 h-88 sm:h-[420px] lg:h-[460px] object-cover object-top group-hover:scale-105 transition-transform duration-300"
-                />
-              </div>
-
-              {/* Card 4: Right-Center Stacked Photos */}
-              <div className="flex flex-col gap-3">
-                <div className="overflow-hidden rounded-3xl border-4 border-white dark:border-slate-800 shadow-lg group">
-                  <img
-                    src="/team/Brand Identity/Team Headshots/7 (1).PNG"
-                    alt="Moving Forward Staffing Healthcare Specialist"
-                    className="w-48 sm:w-60 lg:w-64 h-40 sm:h-48 object-cover object-top group-hover:scale-105 transition-transform duration-300"
-                  />
-                </div>
-                <div className="overflow-hidden rounded-3xl border-4 border-white dark:border-slate-800 shadow-lg group">
-                  <img
-                    src="/team/Brand Identity/Team Headshots/14.PNG"
-                    alt="Moving Forward Staffing Trades Specialist"
-                    className="w-48 sm:w-60 lg:w-64 h-40 sm:h-48 object-cover object-top group-hover:scale-105 transition-transform duration-300"
-                  />
-                </div>
-              </div>
-
-              {/* Card 5: Bottom/Far Right Photo (Image 12 Enlarged Box for Both People) */}
-              <div className="overflow-hidden rounded-3xl border-4 border-white dark:border-slate-800 shadow-xl group">
-                <img
-                  src="/team/Brand Identity/Team Headshots/12.PNG"
-                  alt="Moving Forward Staffing Operations Specialists"
-                  className="w-64 sm:w-76 lg:w-84 h-72 sm:h-84 lg:h-96 object-cover object-center group-hover:scale-105 transition-transform duration-300"
-                />
-              </div>
-
-            </div>
-
-          </div>
-
-        </div>
-
-        {/* LARGER BOLDER FLOWING SVG WAVE BORDER DIVIDER */}
-        <div className="absolute bottom-0 left-0 right-0 w-full overflow-hidden leading-none pointer-events-none z-10">
-          <svg 
-            className="relative block w-full h-24 sm:h-36 lg:h-52 text-white dark:text-[#070b14]" 
-            viewBox="0 0 1200 120" 
-            preserveAspectRatio="none"
-          >
-            <path 
-              d="M0,25 C180,110 360,-20 540,75 C720,150 960,10 1200,55 L1200,120 L0,120 Z" 
-              fill="currentColor"
-            ></path>
-          </svg>
-        </div>
-
-      </section>
-
-      {/* SHIFT FRACTIONAL DESIGN: SECTION 1 - GROWING BUSINESSES OUTGROW IMPROVISED HR */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          
-          {/* Left Column: Heading & Copy */}
-          <div className="lg:col-span-6 space-y-6">
-            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white leading-[1.1] tracking-tight">
-              Growing Businesses <br />
-              <span className="text-emerald-700 dark:text-emerald-400">Outgrow Improvised HR</span>
-            </h2>
-
-            <p className="text-slate-700 dark:text-slate-300 text-sm sm:text-base font-semibold leading-relaxed">
-              Most founders and operators do not ignore HR. They simply grow faster than their people infrastructure. Then something shifts:
-            </p>
-
-            <div className="p-4.5 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/30 border-l-4 border-emerald-600 text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-bold shadow-sm">
-              At this stage, the obvious move is "hire an HR person." That is often the beginning of the HR hire trap.
-            </div>
-          </div>
-
-          {/* Right Column: Image with 4 Floating Callout Speech Bubbles */}
-          <div className="lg:col-span-6 relative pt-8 pb-8">
-            
-            {/* Featured Photo in Rounded Box */}
-            <div className="relative mx-auto max-w-md lg:max-w-none rounded-3xl overflow-hidden shadow-2xl border-4 border-white dark:border-slate-800">
-              <img
-                src="/extra-images/pexels-edmond-dantes-8068875.jpg"
-                alt="Business leader facing HR challenges"
-                className="w-full h-[440px] sm:h-[500px] object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/30 via-transparent to-transparent pointer-events-none"></div>
-            </div>
-
-            {/* Floating Callout Bubble 1 (Top Right) */}
-            <motion.div 
-              initial={{ opacity: 0, x: 20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              whileHover={{ scale: 1.25, zIndex: 50 }}
-              whileTap={{ scale: 0.96 }}
-              viewport={{ once: true }}
-              transition={{ type: "spring", stiffness: 400, damping: 20 }}
-              className="absolute -top-3 -right-2 sm:-right-4 max-w-[200px] sm:max-w-[230px] p-4 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-2 border-emerald-500/30 dark:border-slate-800 shadow-xl z-20 cursor-pointer hover:shadow-2xl hover:border-emerald-600 transition-colors"
-            >
-              <p className="text-[11px] sm:text-xs font-bold text-slate-800 dark:text-slate-100 leading-snug">
-                Managers need support and consistency starts to matter.
-              </p>
-            </motion.div>
-
-            {/* Floating Callout Bubble 2 (Mid Left) */}
-            <motion.div 
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              whileHover={{ scale: 1.25, zIndex: 50 }}
-              whileTap={{ scale: 0.96 }}
-              viewport={{ once: true }}
-              transition={{ type: "spring", stiffness: 400, damping: 20 }}
-              className="absolute top-1/4 -left-4 sm:-left-6 max-w-[200px] sm:max-w-[230px] p-4 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-2 border-emerald-500/30 dark:border-slate-800 shadow-xl z-20 cursor-pointer hover:shadow-2xl hover:border-emerald-600 transition-colors"
-            >
-              <p className="text-[11px] sm:text-xs font-bold text-slate-800 dark:text-slate-100 leading-snug">
-                People decisions feel heavier and harder to unwind.
-              </p>
-            </motion.div>
-
-            {/* Floating Callout Bubble 3 (Bottom Right) */}
-            <motion.div 
-              initial={{ opacity: 0, x: 20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              whileHover={{ scale: 1.25, zIndex: 50 }}
-              whileTap={{ scale: 0.96 }}
-              viewport={{ once: true }}
-              transition={{ type: "spring", stiffness: 400, damping: 20 }}
-              className="absolute bottom-20 -right-4 sm:-right-6 max-w-[200px] sm:max-w-[230px] p-4 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-2 border-emerald-500/30 dark:border-slate-800 shadow-xl z-20 cursor-pointer hover:shadow-2xl hover:border-emerald-600 transition-colors"
-            >
-              <p className="text-[11px] sm:text-xs font-bold text-slate-800 dark:text-slate-100 leading-snug">
-                Leadership spends too much time thinking about HR.
-              </p>
-            </motion.div>
-
-            {/* Floating Callout Bubble 4 (Bottom Left) */}
-            <motion.div 
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              whileHover={{ scale: 1.25, zIndex: 50 }}
-              whileTap={{ scale: 0.96 }}
-              viewport={{ once: true }}
-              transition={{ type: "spring", stiffness: 400, damping: 20 }}
-              className="absolute -bottom-4 left-4 sm:left-8 max-w-[200px] sm:max-w-[230px] p-4 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-2 border-emerald-500/30 dark:border-slate-800 shadow-xl z-20 cursor-pointer hover:shadow-2xl hover:border-emerald-600 transition-colors"
-            >
-              <p className="text-[11px] sm:text-xs font-bold text-slate-800 dark:text-slate-100 leading-snug">
-                Hiring and terminations carry real risk.
-              </p>
-            </motion.div>
-
-          </div>
-
-        </div>
-      </section>
-
-      {/* SHIFT FRACTIONAL DESIGN: SECTION 2 - 4 PAIN POINTS CARDS GRID WITH MAGIC UI BLURFADE & ACETERNITY 3D CARDS */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <BlurFade delay={0.15} inView>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            
-            {/* Card 1 */}
-            <CardContainer className="inter-var w-full">
-              <CardBody className="bg-white dark:bg-slate-900/90 relative group/card border-slate-200/90 dark:border-slate-800 w-full h-full rounded-3xl p-7 border flex flex-col justify-between space-y-6 shadow-lg hover:shadow-2xl transition-all duration-300">
-                <CardItem translateZ="40" className="w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0">
-                  <Wrench className="w-7 h-7" />
-                </CardItem>
-                <CardItem translateZ="30" className="text-base font-extrabold text-slate-900 dark:text-white leading-snug">
-                  DIY becomes risky and distracting
-                </CardItem>
-              </CardBody>
-            </CardContainer>
-
-            {/* Card 2 */}
-            <CardContainer className="inter-var w-full">
-              <CardBody className="bg-white dark:bg-slate-900/90 relative group/card border-slate-200/90 dark:border-slate-800 w-full h-full rounded-3xl p-7 border flex flex-col justify-between space-y-6 shadow-lg hover:shadow-2xl transition-all duration-300">
-                <CardItem translateZ="40" className="w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0">
-                  <Target className="w-7 h-7" />
-                </CardItem>
-                <CardItem translateZ="30" className="text-base font-extrabold text-slate-900 dark:text-white leading-snug">
-                  A junior hire is often too narrow for judgment-heavy situations
-                </CardItem>
-              </CardBody>
-            </CardContainer>
-
-            {/* Card 3 */}
-            <CardContainer className="inter-var w-full">
-              <CardBody className="bg-white dark:bg-slate-900/90 relative group/card border-slate-200/90 dark:border-slate-800 w-full h-full rounded-3xl p-7 border flex flex-col justify-between space-y-6 shadow-lg hover:shadow-2xl transition-all duration-300">
-                <CardItem translateZ="40" className="w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0">
-                  <TrendingUp className="w-7 h-7" />
-                </CardItem>
-                <CardItem translateZ="30" className="text-base font-extrabold text-slate-900 dark:text-white leading-snug">
-                  A senior hire is expensive and rarely fully utilized
-                </CardItem>
-              </CardBody>
-            </CardContainer>
-
-            {/* Card 4 */}
-            <CardContainer className="inter-var w-full">
-              <CardBody className="bg-white dark:bg-slate-900/90 relative group/card border-slate-200/90 dark:border-slate-800 w-full h-full rounded-3xl p-7 border flex flex-col justify-between space-y-6 shadow-lg hover:shadow-2xl transition-all duration-300">
-                <CardItem translateZ="40" className="w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0">
-                  <XCircle className="w-7 h-7" />
-                </CardItem>
-                <CardItem translateZ="30" className="text-base font-extrabold text-slate-900 dark:text-white leading-snug">
-                  Consultants provide advice without ownership
-                </CardItem>
-              </CardBody>
-            </CardContainer>
-
-          </div>
-        </BlurFade>
-
-        {/* Center Callout Under Cards */}
-        <div className="text-center pt-10">
-          <p className="text-sm sm:text-base font-bold text-slate-700 dark:text-slate-300">
-            This gap is exactly why <span className="text-slate-900 dark:text-white font-black underline underline-offset-4 decoration-emerald-600">Moving Forward Solutions Co.</span> exists.
-          </p>
-        </div>
-      </section>
-
-      {/* SHIFT FRACTIONAL DESIGN: SECTION 3 - MANAGED HR & RECRUITING FUNCTION */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          
-          {/* Left Column: Image with 3 Floating Callout Speech Bubbles */}
-          <div className="lg:col-span-6 relative order-2 lg:order-1 pt-8 pb-8">
-            
-            {/* Photo */}
-            <div className="relative mx-auto max-w-md lg:max-w-none rounded-3xl overflow-hidden shadow-2xl border-4 border-white dark:border-slate-800">
-              <img
-                src="/extra-images/pexels-mikhail-nilov-8101571.jpg"
-                alt="Team high fiving after successful placement"
-                className="w-full h-[440px] sm:h-[500px] object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/30 via-transparent to-transparent pointer-events-none"></div>
-            </div>
-
-            {/* Floating Bubble 1 (Top Left) */}
-            <motion.div 
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              whileHover={{ scale: 1.25, zIndex: 50 }}
-              whileTap={{ scale: 0.96 }}
-              viewport={{ once: true }}
-              transition={{ type: "spring", stiffness: 400, damping: 20 }}
-              className="absolute top-4 -left-4 sm:-left-6 max-w-[210px] sm:max-w-[240px] p-4 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-2 border-emerald-500/30 dark:border-slate-800 shadow-xl z-20 cursor-pointer hover:shadow-2xl hover:border-emerald-600 transition-colors"
-            >
-              <p className="text-[11px] sm:text-xs font-bold text-slate-800 dark:text-slate-100 leading-snug">
-                A fractional HR lead who owns outcomes
-              </p>
-            </motion.div>
-
-            {/* Floating Bubble 2 (Mid Right) */}
-            <motion.div 
-              initial={{ opacity: 0, x: 20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              whileHover={{ scale: 1.25, zIndex: 50 }}
-              whileTap={{ scale: 0.96 }}
-              viewport={{ once: true }}
-              transition={{ type: "spring", stiffness: 400, damping: 20 }}
-              className="absolute top-1/2 -right-4 sm:-right-6 -translate-y-1/2 max-w-[210px] sm:max-w-[240px] p-4 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-2 border-emerald-500/30 dark:border-slate-800 shadow-xl z-20 cursor-pointer hover:shadow-2xl hover:border-emerald-600 transition-colors"
-            >
-              <p className="text-[11px] sm:text-xs font-bold text-slate-800 dark:text-slate-100 leading-snug">
-                Access to a bench of HR and recruiting professionals
-              </p>
-            </motion.div>
-
-            {/* Floating Bubble 3 (Bottom Left) */}
-            <motion.div 
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              whileHover={{ scale: 1.25, zIndex: 50 }}
-              whileTap={{ scale: 0.96 }}
-              viewport={{ once: true }}
-              transition={{ type: "spring", stiffness: 400, damping: 20 }}
-              className="absolute -bottom-4 left-4 sm:left-8 max-w-[210px] sm:max-w-[240px] p-4 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-2 border-emerald-500/30 dark:border-slate-800 shadow-xl z-20 cursor-pointer hover:shadow-2xl hover:border-emerald-600 transition-colors"
-            >
-              <p className="text-[11px] sm:text-xs font-bold text-slate-800 dark:text-slate-100 leading-snug">
-                Support that scales up and down as your business demands
-              </p>
-            </motion.div>
-
-          </div>
-
-          {/* Right Column: Heading & Content */}
-          <div className="lg:col-span-6 space-y-6 order-1 lg:order-2">
-            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white leading-[1.15] tracking-tight">
-              A Managed HR and Recruiting Function, <br />
-              <span className="text-emerald-700 dark:text-emerald-400">Delivered Seamlessly</span>
-            </h2>
-
-            <p className="text-slate-700 dark:text-slate-300 text-sm sm:text-base font-semibold leading-relaxed">
-              Moving Forward Solutions Co. manages your HR and recruiting function on a fractional basis.
-            </p>
-
-            <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm font-semibold leading-relaxed">
-              This is not staffing, and it is not advisory only. We run the function with clear scope and accountability. We own delivery and outcomes, not just hours.
-            </p>
-
-            <div className="pt-2">
-              <button
-                onClick={openConsultationModal}
-                className="px-8 py-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs sm:text-sm uppercase tracking-wider shadow-xl hover:scale-105 transition-all duration-200 flex items-center gap-2"
-              >
-                <span>BOOK A DISCOVERY CALL</span>
-                <ArrowRight className="w-4 h-4 text-white" />
-              </button>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      {/* 2. WHO WE SERVE SECTION */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <div className="text-center space-y-3 max-w-2xl mx-auto">
-          <span className="green-pill green-pill-emerald text-[11px]">Core Industry Focus</span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            Who We Serve
-          </h2>
-          <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm font-medium">
-            Providing reliable staffing solutions tailored to your facility and job site demands across the Gulf Coast.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          
-          {/* Healthcare Card */}
-          <div className="p-8 rounded-3xl green-card border border-emerald-200 space-y-6 flex flex-col justify-between">
-            <div className="space-y-4">
-              <div className="w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-950 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300 flex items-center justify-center font-bold">
-                <HeartPulse className="w-7 h-7 text-emerald-700 dark:text-emerald-400" />
-              </div>
-
-              <div>
-                <h3 className="text-2xl font-extrabold text-slate-900 dark:text-white">Healthcare</h3>
-                <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 mt-1">Long-Term Care • Assisted Living • I/DD • Home Health</p>
-              </div>
-
-              <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed font-medium">
-                We partner with Long-Term Care facilities, assisted living facilities, I/DD providers and home health agencies to provide skilled healthcare professionals who deliver quality patient care. Whether you need nurses, CNAs, med techs, or patient care techs we ensure reliable staffing solutions tailored to your facility's needs.
-              </p>
-
-              <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                <div className="text-[11px] font-bold text-slate-900 dark:text-white uppercase tracking-wider">Professionals Provided:</div>
-                <div className="flex flex-wrap gap-2">
-                  {WHO_WE_SERVE_INDUSTRIES[0].roles.map((role, rIdx) => (
-                    <span key={rIdx} className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-slate-900 border border-emerald-200 dark:border-slate-700 text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">
-                      {role}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-4">
-              <button
-                onClick={openConsultationModal}
-                className="w-full py-3.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-black transition-colors flex items-center justify-center gap-2 shadow-md hover:scale-105"
-              >
-                <span className="text-white">Request Healthcare Staffing</span>
-                <ArrowRight className="w-4 h-4 text-white" />
-              </button>
-            </div>
-          </div>
-
-          {/* Construction Card */}
-          <div className="p-8 rounded-3xl green-card border border-emerald-200 space-y-6 flex flex-col justify-between">
-            <div className="space-y-4">
-              <div className="w-14 h-14 rounded-2xl bg-teal-100 dark:bg-teal-950 border border-teal-300 dark:border-teal-700 text-teal-800 dark:text-teal-300 flex items-center justify-center font-bold">
-                <HardHat className="w-7 h-7 text-teal-700 dark:text-teal-400" />
-              </div>
-
-              <div>
-                <h3 className="text-2xl font-extrabold text-slate-900 dark:text-white">Construction</h3>
-                <p className="text-xs font-semibold text-teal-700 dark:text-teal-400 mt-1">OSHA-Certified • Skilled Trades • General Labor</p>
-              </div>
-
-              <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed font-medium">
-                We supply construction companies with skilled tradespeople and general laborers who are OSHA-certified workers to keep projects running smoothly and safely. From short-term labor to long-term placements, we provide dependable staffing to meet your job site demands.
-              </p>
-
-              <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                <div className="text-[11px] font-bold text-slate-900 dark:text-white uppercase tracking-wider">Trades Provided:</div>
-                <div className="flex flex-wrap gap-2">
-                  {WHO_WE_SERVE_INDUSTRIES[1].roles.map((role, rIdx) => (
-                    <span key={rIdx} className="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-slate-900 border border-teal-200 dark:border-slate-700 text-[11px] font-semibold text-teal-800 dark:text-teal-300">
-                      {role}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-4">
-              <button
-                onClick={openConsultationModal}
-                className="w-full py-3.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-black transition-colors flex items-center justify-center gap-2 shadow-md hover:scale-105"
-              >
-                <span className="text-white">Request Construction Staffing</span>
-                <ArrowRight className="w-4 h-4 text-white" />
-              </button>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      {/* 3. CENTER-ALIGNED ABOUT SECTION WITH INTERACTIVE NODE STRANDS BACKGROUND */}
-      <section className="relative py-20 px-4 sm:px-6 lg:px-8 overflow-hidden text-center min-h-[440px] flex items-center justify-center">
-        
-        {/* Interactive Bezier Node Strands Background */}
-        <div className="absolute inset-0 z-0 opacity-40 dark:opacity-50">
-          <InteractiveDashboard />
-        </div>
-
-        {/* Center-Aligned Content */}
-        <div className="max-w-4xl mx-auto relative z-10 space-y-6">
-          <div className="flex justify-center">
-            <span className="green-pill green-pill-emerald text-[11px] font-black uppercase">
-              Company Overview
-            </span>
-          </div>
-
-          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
-            About Moving Forward <br />
-            <span className="text-emerald-600 dark:text-emerald-400">Staffing Company</span>
-          </h2>
-
-          <p className="text-slate-800 dark:text-slate-200 text-sm sm:text-base lg:text-lg leading-relaxed font-semibold max-w-3xl mx-auto">
-            Established in 2025, Moving Forward Staffing Company aims to be a leader in providing highly trained professionals to job sites and facilities along the Gulf Coast. Our commitment to enhancing the workforce drives our mission. Through fair labor practices, continuous employee development, and strategic partnerships, we set new benchmarks in the industry, benefiting both workers and businesses.
-          </p>
-
-          <div className="pt-3 flex justify-center">
-            <button
-              onClick={() => setActiveTab('about')}
-              className="px-8 py-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs sm:text-sm uppercase tracking-wider shadow-xl hover:scale-105 transition-all duration-200 flex items-center gap-2 cursor-pointer border border-emerald-600"
-            >
-              <span className="text-white">LEARN MORE ABOUT US</span>
-              <ArrowRight className="w-4 h-4 text-white" />
-            </button>
-          </div>
-        </div>
-
-      </section>
-
-      {/* 5. MISSION & WHY WE STARTED SECTION */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          
-          {/* Mission Card */}
-          <div className="lg:col-span-5 p-8 rounded-3xl bg-gradient-to-br from-slate-900 via-slate-950 to-emerald-950 text-white space-y-6 flex flex-col justify-between shadow-xl">
-            <div className="space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-bold">
-                <Target className="w-6 h-6 text-white" />
-              </div>
-              <span className="text-emerald-400 font-extrabold text-xs uppercase tracking-wider">About Us</span>
-              <h3 className="text-2xl font-black text-white">Our Mission</h3>
-              <p className="text-sm sm:text-base text-emerald-100 leading-relaxed font-medium italic">
-                "At Moving Forward Staffing Co., our mission is to provide our clients with quality candidates they can trust to help them deliver on their promises!"
-              </p>
-            </div>
-            
-            <div className="pt-4 border-t border-slate-800 flex items-center gap-3">
-              <ShieldCheck className="w-5 h-5 text-emerald-400" />
-              <span className="text-xs font-semibold text-slate-300">Trusted Gulf Coast Staffing Partner</span>
-            </div>
-          </div>
-
-          {/* Why We Started Card */}
-          <div className="lg:col-span-7 p-8 rounded-3xl green-card border border-emerald-200 space-y-6 flex flex-col justify-between">
-            <div className="space-y-4">
-              <span className="green-pill green-pill-emerald text-[11px]">Founders' Origin</span>
-              <h3 className="text-2xl font-black text-slate-900 dark:text-white">Why We Started.</h3>
-
-              <p className="text-xs sm:text-sm text-slate-900 dark:text-slate-200 leading-relaxed font-semibold">
-                At Moving Forward Staffing Co., we started with a clear mission—to bridge the gap between skilled professionals and industries that need them most. As a nurse, Ebonee' saw firsthand how poorly trained staff compromised patient safety and quality of care. Meanwhile, Travis experienced the unfair wages and lack of recognition for skilled laborers in the construction industry.
-              </p>
-
-              <div className="p-5 rounded-2xl bg-emerald-50/90 dark:bg-slate-900 border border-emerald-200 space-y-2 relative">
-                <Quote className="w-8 h-8 text-emerald-300 absolute top-3 right-4 opacity-50 pointer-events-none" />
-                <p className="text-xs sm:text-sm text-slate-900 dark:text-slate-100 font-bold italic leading-relaxed relative z-10">
-                  "We knew there had to be a better way. Instead of watching the void get filled by underqualified workers, we built a solution—a staffing agency that prioritizes expertise, fair compensation, and excellence. Today, we proudly connect healthcare and construction businesses with top-tier professionals, ensuring quality care and craftsmanship every time."
-                </p>
-                <div className="text-[11px] font-extrabold text-emerald-800 dark:text-emerald-400 pt-1">
-                  — Travis Wells & Ebonee' Wells, Founders
-                </div>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      {/* 6. 3 FRAMEWORK PILLARS */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <div className="text-center space-y-3 max-w-2xl mx-auto">
-          <span className="green-pill green-pill-emerald text-[11px]">Advancement Framework</span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            Advance, Reassess, and Mentor
-          </h2>
-          <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm font-medium">
-            Build a sustainable career through reliable placements, support, and continuous growth.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {HOME_PILLARS.map((pillar, idx) => (
-            <div key={idx} className="p-8 rounded-3xl green-card border border-emerald-100 space-y-4 flex flex-col justify-between">
-              <div className="space-y-4">
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-extrabold text-xl flex items-center justify-center shadow-md">
-                  {idx + 1}
-                </div>
-                <h3 className="text-xl font-extrabold text-slate-900 dark:text-white">{pillar.title}</h3>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-medium">{pillar.desc}</p>
-              </div>
-
-              <div className="pt-3 border-t border-slate-100 dark:border-slate-800">
-                <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
-                  <span>MFSC Framework Pillar #{idx + 1}</span>
+              {/* Colored top rim of stacked card */}
+              <div className={`h-2.5 w-full ${isLime ? 'bg-[#a3e635]' : 'bg-slate-900'} opacity-80`} />
+              <div className="px-7 py-2.5 flex items-center justify-between border-b border-slate-100">
+                <span className="text-[10px] font-mono font-bold text-slate-500">
+                  STANDARD {previewStd.num}
+                </span>
+                <span className="text-[10px] font-mono text-slate-400 truncate max-w-[150px]">
+                  {previewStd.title}
                 </span>
               </div>
             </div>
-          ))}
-        </div>
-      </section>
+          );
+        })}
 
-      {/* 7. DEEP DIVE SECTION: JOIN THE MFSC WORKFORCE ECOSYSTEM (PICTURE 1 DESIGN STYLE) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="p-8 sm:p-14 rounded-[36px] bg-[#123324] text-white space-y-8 relative overflow-hidden shadow-2xl border border-emerald-900/40">
-          
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
-            
-            {/* Left Column: White Text + White Pill Button */}
-            <div className="lg:col-span-7 space-y-5">
-              <span className="px-4 py-1.5 rounded-full bg-emerald-900/90 text-emerald-200 font-extrabold text-xs uppercase tracking-wider border border-emerald-600/50 inline-block">
-                Ecosystem Membership
-              </span>
-              <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">
-                Want to Go Deeper? <br />
-                <span className="text-emerald-300">Join the MFSC Ecosystem</span>
-              </h2>
-              <p className="text-emerald-100/90 text-sm sm:text-base leading-relaxed font-semibold">
-                Ongoing support for building a more stable, future-ready workforce along the Gulf Coast.
-              </p>
-
-              <div className="space-y-3 pt-2">
-                {ECOSYSTEM_BENEFITS.map((benefit, bIdx) => (
-                  <div key={bIdx} className="p-3.5 rounded-2xl bg-white/10 border border-white/20 flex items-center gap-3 text-xs sm:text-sm text-white font-bold">
-                    <Check className="w-4 h-4 text-emerald-300 shrink-0" />
-                    <span className="text-white">{benefit}</span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="pt-4">
-                <a
-                  href={COMPANY_INFO.registrationUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-white hover:bg-slate-100 text-[#123324] font-black text-xs sm:text-sm uppercase tracking-wider shadow-xl transition-all hover:scale-105"
-                >
-                  <span className="text-[#123324]">JOIN OUR ECOSYSTEM</span>
-                  <ExternalLink className="w-4 h-4 text-[#123324]" />
-                </a>
-              </div>
-            </div>
-
-            {/* Right Column: Pure White Info Cards (Picture 1 Design) */}
-            <div className="lg:col-span-5 space-y-4">
-              <div className="p-6 rounded-2xl bg-white text-slate-900 border border-slate-100 space-y-4 shadow-xl">
-                <div className="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-black">
-                  <Building2 className="w-7 h-7 text-emerald-700" />
-                </div>
-                <h3 className="text-xl font-black text-slate-900">Ecosystem Community</h3>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-semibold">
-                  Connecting Alabama healthcare & construction employers with skilled workers through shared insights, readiness programs, and retention models.
-                </p>
-                <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-700">
-                  <span>Healthcare & Trades</span>
-                  <span className="text-emerald-700 font-extrabold">Active Gulf Coast</span>
-                </div>
-              </div>
-            </div>
-
-          </div>
-
-        </div>
-      </section>
-
-      {/* 8. TESTIMONIALS (PINNED MEMO PAPER CARDS DESIGN) */}
-      <PinnedTestimonials />
-
-      {/* 9. FINAL CONVERTING CTA BANNER (PICTURE 1 DESIGN STYLE) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="p-10 sm:p-14 rounded-[36px] bg-[#123324] text-center space-y-6 shadow-2xl relative overflow-hidden text-white border border-emerald-900/40">
-          <div className="absolute -top-12 -right-12 w-48 h-48 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
-
-          <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight max-w-3xl mx-auto leading-tight">
-            Ready to Build a Resilient & <br />
-            <span className="text-emerald-300">Sustainable Workforce?</span>
-          </h2>
-
-          <p className="text-emerald-100/90 text-sm sm:text-base max-w-xl mx-auto leading-relaxed font-semibold">
-            Schedule a 1-on-1 strategy sync with Travis Wells & Ebonee' Wells to accelerate your recruitment lifecycle.
-          </p>
-
-          <div className="pt-2 flex justify-center">
-            <button
-              onClick={openConsultationModal}
-              className="px-8 py-4 rounded-full bg-white hover:bg-slate-100 text-[#123324] font-black text-xs sm:text-sm uppercase tracking-wider shadow-xl hover:scale-105 transition-all duration-300 flex items-center gap-2"
+        {/* Foreground Active Standard Card: SLIDES DOWN on rotation (Image 4) */}
+        <div className="relative z-10">
+          <AnimatePresence mode="popLayout">
+            <motion.div
+              key={activeStandard.num}
+              initial={{ y: -80, opacity: 0, scale: 0.94 }}
+              animate={{ y: 0, opacity: 1, scale: 1 }}
+              exit={{ y: 80, opacity: 0, scale: 1.02 }}
+              transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+              className="rounded-[32px] border border-slate-300/80 bg-white shadow-2xl relative overflow-hidden flex flex-col justify-between"
             >
-              <Calendar className="w-4 h-4 text-[#123324]" />
-              <span>SCHEDULE STRATEGY SYNC NOW</span>
-              <ArrowRight className="w-4 h-4 text-[#123324]" />
+              {/* Image 2 Style Color Box Header for Active Card */}
+              <div className="bg-slate-950 text-white px-4 sm:px-8 py-3.5 flex items-center justify-between font-mono text-[11px] font-bold tracking-widest uppercase shadow-sm">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-2 h-2 rounded-full bg-[#a3e635] animate-pulse" />
+                  <span>STANDARD {activeStandard.num} OF 06</span>
+                </div>
+                <span className="px-2.5 py-0.5 rounded-full bg-white/15 text-white text-[10px] tracking-wider border border-white/20 font-bold">
+                  {activeStandard.badge}
+                </span>
+              </div>
+
+              {/* Card Body Content */}
+              <div className="p-5 sm:p-8 space-y-4">
+                <div className="flex items-start gap-3.5">
+                  <div className="w-12 h-12 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-900 shrink-0 shadow-inner">
+                    {React.createElement(activeStandard.icon, { className: "w-6 h-6 stroke-[2]" })}
+                  </div>
+                  <div>
+                    <h3 className="text-xl sm:text-2xl font-bold text-slate-900 font-cinzel leading-tight">
+                      {activeStandard.title}
+                    </h3>
+                    <p className="text-xs text-slate-500 font-mono mt-0.5">
+                      {activeStandard.subtitle}
+                    </p>
+                  </div>
+                </div>
+
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-sans pt-1">
+                  {activeStandard.description}
+                </p>
+
+                <div className="pt-3 sm:pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-2 sm:gap-3">
+                  <div className="text-[11px] text-slate-500 font-sans">
+                    Regulatory Framework: <strong className="text-slate-900 font-semibold">{activeStandard.authority}</strong>
+                  </div>
+                  <span className="self-start sm:self-auto px-3 py-1 rounded-full bg-[#a3e635]/20 text-slate-950 text-[10px] font-mono font-bold border border-[#a3e635]/40">
+                    {activeStandard.stat}
+                  </span>
+                </div>
+              </div>
+
+              {/* Bottom Translucent Glowing Cradle Tray (Image 4 dock) */}
+              <div className="h-2.5 w-full bg-gradient-to-r from-slate-200 via-amber-200/50 to-[#a3e635]/60" />
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+      </div>
+
+      {/* Direct Standards Selector Bar with 2s indicator */}
+      <div className="space-y-2.5 pt-2">
+        <div className="text-[11px] uppercase tracking-wider text-slate-400 font-mono font-semibold flex items-center justify-between">
+          <span className="flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            Direct Standards Selection &bull; 2s Cycle
+          </span>
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={() => {
+                onSelectIndex((activeIndex - 1 + standards.length) % standards.length);
+              }}
+              className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-950 hover:text-white text-slate-700 flex items-center justify-center cursor-pointer transition-colors shadow-sm"
+              aria-label="Previous standard"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => {
+                onSelectIndex((activeIndex + 1) % standards.length);
+              }}
+              className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-950 hover:text-white text-slate-700 flex items-center justify-center cursor-pointer transition-colors shadow-sm"
+              aria-label="Next standard"
+            >
+              <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
+
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+          {standards.map((std, idx) => {
+            const isCurrent = idx === activeIndex;
+            return (
+              <button
+                key={std.num}
+                onClick={() => onSelectIndex(idx)}
+                className={`py-2 px-1.5 rounded-xl border text-center transition-all cursor-pointer ${
+                  isCurrent
+                    ? "bg-slate-950 text-white border-slate-950 shadow-md font-bold ring-1 ring-slate-900"
+                    : "bg-white border-slate-200 hover:bg-slate-50 text-slate-600 shadow-xs"
+                }`}
+              >
+                <div className="text-xs font-mono font-bold">{std.num}</div>
+                <div className="text-[10px] truncate px-0.5 font-sans">
+                  {std.title.split(' ')[0]}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function Home({ setActiveTab, openConsultationModal }) {
+  // Ref & InView observer for Section 2 Dial Tumbler Counters
+  const metricsRef = useRef(null);
+  const isMetricsInView = useInView(metricsRef, { once: true, amount: 0.1 });
+
+  // Rolling Dial Wheel State for Award Winning Standards
+  const [activeStandardIndex, setActiveStandardIndex] = useState(0);
+  const [isDialRolling, setIsDialRolling] = useState(true);
+
+  // Auto-roll standards dial every 2.0 seconds (Image 4 synchronized sliding deck)
+  useEffect(() => {
+    if (!isDialRolling) return;
+    const interval = setInterval(() => {
+      setActiveStandardIndex((prev) => (prev + 1) % AWARD_STANDARDS.length);
+    }, 2000);
+    return () => clearInterval(interval);
+  }, [isDialRolling]);
+
+  // Keyboard Typewriter for Hero Headline
+  const displayText = useTypewriter({
+    text: "what do you need to move forward",
+    typingSpeed: 75,
+    deletingSpeed: 35,
+    pauseDuration: 2000,
+  });
+
+  // Practice Areas Interactive Inspection Tab
+  const [selectedPracticeIndex, setSelectedPracticeIndex] = useState(0);
+
+  // Accordion State for Operational Proof
+  const [openAccordion, setOpenAccordion] = useState(0);
+
+  // Client Reviews Carousel State
+  const [currentReviewIndex, setCurrentReviewIndex] = useState(0);
+  const reviews = BLUEPRINT_TESTIMONIALS;
+
+  const handleNextReview = () => {
+    setCurrentReviewIndex((prev) => (prev + 1) % reviews.length);
+  };
+
+  const handlePrevReview = () => {
+    setCurrentReviewIndex((prev) => (prev - 1 + reviews.length) % reviews.length);
+  };
+
+  const practiceData = [
+    {
+      id: "healthcare",
+      code: "MFSC-MED-01",
+      icon: HeartPulse,
+      badge: "Clinical Backfill",
+      title: "Clinical & Healthcare Staffing",
+      headline: "Rapid clinical backfill with 100% Alabama Board of Nursing verified credentials.",
+      roles: ["Registered Nurses (Telemetry, ER, Med-Surg)", "Licensed Practical Nurses (LPNs)", "Certified Nursing Assistants (CNAs)", "Clinical Lab & Phlebotomy Technicians"],
+      metrics: [
+        { label: "Dispatch Response", value: "< 4 Hours", sub: "Emergency backfill window" },
+        { label: "License Verification", value: "100%", sub: "Primary-source verified" },
+        { label: "Compliance Standard", value: "Audit Ready", sub: "AHCA / Joint Commission aligned" }
+      ],
+      description: "We deploy verified clinicians to acute hospitals, long-term care facilities, and regional healthcare networks across Mobile and Baldwin counties. Every clinician carries verified BLS/ACLS credentials, cleared 10-panel toxicology, and comprehensive background screening prior to arriving on shift."
+    },
+    {
+      id: "construction",
+      code: "MFSC-IND-02",
+      icon: HardHat,
+      badge: "Industrial Craft",
+      title: "Commercial Construction & Skilled Trades",
+      headline: "OSHA-certified commercial tradespeople ready for heavy industrial, civil, and commercial projects.",
+      roles: ["Certified Journeymen Electricians", "Commercial Framing & Trim Carpenters", "HVAC Mechanics & Sheet Metal Techs", "OSHA 30 On-Site Safety Supervisors"],
+      metrics: [
+        { label: "Safety Standard", value: "OSHA 10 / 30", sub: "Mandatory on-site badging" },
+        { label: "Talent Bench", value: "320+ Pros", sub: "Vetted industrial craftsmen" },
+        { label: "Coverage", value: "100% Insured", sub: "Full workers' comp liability" }
+      ],
+      description: "Direct labor dispatch for Gulf Coast commercial general contractors. We supply project-tested tradespeople vetted for tool proficiency, blueprint literacy, and strict safety compliance, managing payroll tax, workers' compensation insurance, and safety certifications."
+    },
+    {
+      id: "fractional-hr",
+      code: "MFSC-FHR-03",
+      icon: Scale,
+      badge: "Workforce Gov",
+      title: "Fractional HR & Workforce Governance",
+      headline: "Senior HR executive leadership and compliance infrastructure without full-time executive overhead.",
+      roles: ["Workforce Compliance & FLSA Audits", "I-9 & E-Verify Federal Alignment", "Employee Handbook & Safety Policies", "Benefits & Payroll Architecture"],
+      metrics: [
+        { label: "Cost Efficiency", value: "62% Savings", sub: "vs full-time HR executive hire" },
+        { label: "Audit Readiness", value: "100%", sub: "DOL & EEOC defensible" },
+        { label: "Contract Flexibility", value: "Monthly", sub: "Zero long-term lock-in" }
+      ],
+      description: "Designed for mid-market Gulf Coast enterprises scaling from 20 to 250 personnel. Our fractional executives implement rigorous onboarding protocols, defensible disciplinary frameworks, OSHA record-keeping, and scalable talent pipeline architecture."
+    },
+    {
+      id: "career-coaching",
+      code: "MFSC-EXEC-04",
+      icon: Award,
+      badge: "Confidential",
+      title: "Executive Search & Career Advisory",
+      headline: "Strategic placement and executive advocacy connecting Gulf Coast professionals with enterprise leadership.",
+      roles: ["Confidential Executive Search", "Industrial & Facility Plant Managers", "Nursing Directors & Clinical Leads", "Resume Restructuring & Interview Prep"],
+      metrics: [
+        { label: "Retention Rate", value: "98.4%", sub: "12-month placement tenure" },
+        { label: "Candidate Pipeline", value: "500+ Active", sub: "Regional Gulf Coast network" },
+        { label: "Confidentiality", value: "Strict NDA", sub: "Direct executive routing" }
+      ],
+      description: "Advocating for ambitious professionals and employers seeking mission-critical talent. We conduct rigorous behavioral assessments, competency evaluations, and direct executive introductions that produce long-term, high-impact career alignments."
+    }
+  ];
+
+  const operationalProofs = [
+    {
+      step: "01",
+      title: "Client-Centered Scoping Protocol",
+      content: "We tailor every staffing engagement and talent placement to your unique operational timelines, culture, and safety requirements. No one-size-fits-all quotas.",
+      meta: "Requisition verified within 60 minutes"
+    },
+    {
+      step: "02",
+      title: "Primary-Source Credential Verification",
+      content: "Every candidate undergoes comprehensive background screening, license verifications, and safety compliance checks before arriving on your job site or facility.",
+      meta: "Alabama Board of Nursing & OSHA 1926 primary verification"
+    },
+    {
+      step: "03",
+      title: "24/7 Direct Operational Dispatch",
+      content: "Whether responding to emergency medical shortages or rapid commercial project expansions, our 24/7 on-call dispatch team ensures dependable coverage with zero downtime.",
+      meta: "< 4-hour emergency clinician dispatch window"
+    },
+    {
+      step: "04",
+      title: "Complete Employer Liability Protection",
+      content: "We shoulder statutory employer liability, including W-2 payroll administration, federal/state withholding, unemployment insurance, and workers' compensation coverage.",
+      meta: "Full statutory W-2 & general liability coverage"
+    },
+    {
+      step: "05",
+      title: "Founder-Direct Executive Advocacy",
+      content: "Direct executive governance by Travis & Ebonee Wells. We maintain a verified 98.4% 12-month placement tenure benchmark across our healthcare and commercial network.",
+      meta: "98.4% verified 12-month placement tenure"
+    }
+  ];
+
+  return (
+    <div className="select-none overflow-x-clip bg-white text-slate-900 font-sans">
+      
+      {/* ──────────────────────────────────────────────────────────
+          1. HERO SECTION: FULL-WIDTH BLURRED BACKGROUND & CENTERED CONTENT
+          Sticky top-0 z-0 so Section 2 slides over it to the top on scroll
+      ────────────────────────────────────────────────────────── */}
+      <section className="relative md:sticky md:top-0 z-0 min-h-[100dvh] flex items-center justify-center pt-24 sm:pt-36 pb-16 sm:pb-24 px-4 sm:px-8 lg:px-14 text-slate-900 overflow-hidden">
+        
+        {/* Full-width Natural Team Photography Background (Zero Blur, Zero White Effect) */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none -z-10">
+          <img 
+            src="/extra-images/hr.jpg" 
+            alt="MFSC Executive Workforce Strategy & Fractional HR Team" 
+            className="w-full h-full object-cover object-center"
+          />
+        </div>
+
+        <div className="max-w-4xl mx-auto w-full relative z-10 flex flex-col items-center text-center space-y-5 sm:space-y-7">
+          
+          {/* Clean Executive Eyebrow (Cream Color with Subtle Shadow) */}
+          <div className="text-sm sm:text-lg md:text-xl font-cinzel font-bold tracking-wider text-[#FAF7F2] flex items-center justify-center gap-2 drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
+            <span className="w-2 h-2 rounded-full bg-[#FAF7F2] shadow-xs" />
+            <span>&ldquo;Workforce Strategy &amp; Fractional HR&rdquo;</span>
+          </div>
+
+          {/* Typing Headline with Blinking Keyboard Cursor (Cream Color) */}
+          <div className="min-h-[70px] sm:min-h-[110px] md:min-h-[130px] flex items-center justify-center text-center w-full px-1">
+            <h1 className="font-serif-luxury text-2xl xs:text-3xl sm:text-5xl md:text-6xl lg:text-[4rem] text-[#FAF7F2] font-bold leading-[1.18] sm:leading-[1.14] tracking-tight text-center max-w-3xl mx-auto drop-shadow-[0_3px_14px_rgba(0,0,0,0.9)]">
+              <span>{displayText}</span>
+              <span 
+                className="inline-block w-[3px] sm:w-[4px] h-[0.88em] bg-[#FAF7F2] ml-1.5 align-baseline animate-cursor-blink shadow-xs" 
+                aria-hidden="true"
+              />
+            </h1>
+          </div>
+
+          {/* Centered Subtitle (Cream Color) */}
+          <p className="text-xs sm:text-lg md:text-xl text-[#FAF7F2]/95 font-medium leading-relaxed max-w-2xl mx-auto text-center drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] px-2">
+            Connecting ambitious talent with forward-thinking organizations. We build sustainable careers and deploy dependable workforce strategies.
+          </p>
+
+          {/* Centered Trust Indicators Micro-Row (Cream Color + Lime Accents) */}
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-xs sm:text-sm font-semibold text-[#FAF7F2] pt-1 drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)] px-2">
+            <div className="flex items-center gap-1.5">
+              <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-lime-400 stroke-[3] shrink-0" />
+              <span>Statutory Employer Shield</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-lime-400 stroke-[3] shrink-0" />
+              <span>Primary-Source Verification</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-lime-400 stroke-[3] shrink-0" />
+              <span>24/7 Direct Coverage</span>
+            </div>
+          </div>
+
+          {/* Centered Dual Action Buttons: Lime Green -> Dark Green on Hover */}
+          <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full max-w-md sm:max-w-none px-2">
+            <HeroActionButton
+              label="For Businesses: Explore Solutions"
+              onClick={() => setActiveTab('business-services')}
+            />
+            <HeroActionButton
+              label="For Individuals: Develop Yourself"
+              onClick={() => setActiveTab('individual-services')}
+            />
+          </div>
+
+          {/* Large 98.4% Retention Metric Display with MFSC Logo Directly Below */}
+          <div className="pt-2 sm:pt-4 flex flex-col items-center justify-center text-center">
+            <div className="text-3xl sm:text-5xl md:text-6xl font-serif-luxury font-black text-[#FAF7F2] tracking-tight leading-none drop-shadow-[0_3px_12px_rgba(0,0,0,0.9)]">
+              98.4%
+            </div>
+            <div className="text-[10px] sm:text-xs font-mono uppercase tracking-[0.25em] text-[#FAF7F2]/90 font-bold mt-1.5 drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]">
+              Retention
+            </div>
+            
+            {/* MFSC Logo with Background Below 98.4 */}
+            <div className="mt-2.5 sm:mt-3.5 w-12 h-12 sm:w-16 sm:h-16 rounded-full overflow-hidden border-2 border-white/80 shadow-2xl p-0.5 bg-white flex items-center justify-center hover:scale-105 transition-transform duration-300">
+              <img 
+                src="/team/Brand%20Identity/Logo%20Family/MFSC%20LOGO%20WITH%20BACKGROUND%202.PNG" 
+                alt="MFSC Official Logo" 
+                className="w-full h-full object-contain rounded-full"
+              />
+            </div>
+          </div>
+
+        </div>
       </section>
 
-    </motion.div>
+      {/* ──────────────────────────────────────────────────────────
+          SLIDING CONTENT CONTAINER: Slides up to the top over sticky hero
+      ────────────────────────────────────────────────────────── */}
+      <div className="relative z-10 bg-white rounded-t-[36px] sm:rounded-t-[54px] shadow-[0_-25px_60px_rgba(0,0,0,0.14)] border-t border-slate-200/80">
+
+        {/* ──────────────────────────────────────────────────────────
+            2. COMMITTED TO HELPING OUR CLIENTS SUCCEED (ASYMMETRIC EDITORIAL SPREAD)
+        ────────────────────────────────────────────────────────── */}
+        <section className="relative py-20 sm:py-28 px-4 sm:px-8 lg:px-14 bg-white text-slate-900 overflow-hidden bg-luxury-grid">
+          {/* Subtle Ambient Radial Highlight */}
+          <div 
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background: 'radial-gradient(ellipse 60% 45% at 20% 40%, rgba(225,168,89,0.06) 0%, transparent 60%)'
+            }}
+          />
+
+          <div className="max-w-7xl mx-auto relative z-10">
+            
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+              
+              {/* Left Column: Framed Operational Photography with Editorial Corner Brackets & Badge */}
+              <div className="lg:col-span-5 space-y-3">
+                <div className="relative rounded-2xl overflow-hidden border border-slate-200 shadow-2xl group">
+                  {/* Editorial Corner Crosshairs */}
+                  <div className="editorial-corner-tl" />
+                  <div className="editorial-corner-br" />
+
+                  {/* Top-Right Micro Tag */}
+                  <div className="absolute top-4 right-4 z-10 bg-white/95 backdrop-blur-md px-3 py-1 rounded-full border border-slate-200/90 shadow-sm text-[10px] font-mono font-bold text-slate-800 uppercase tracking-wider">
+                    REF: #MFSC-ADV-2026
+                  </div>
+
+                  <img 
+                    src="/extra-images/pexels-cottonbro-6804068.jpg" 
+                    alt="Client Consultation & Strategy Meeting"
+                    className="w-full h-[420px] sm:h-[490px] object-cover group-hover:scale-103 transition-transform duration-700" 
+                  />
+
+                  {/* Floating Glassmorphic On-Site Badge Over Image */}
+                  <div className="absolute bottom-4 left-4 right-4 bg-black/90 backdrop-blur-md border border-white/15 p-4 rounded-xl text-white shadow-2xl flex items-center justify-between">
+                    <div className="space-y-0.5 text-left">
+                      <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-300 font-bold flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                        <span>VERIFIED ON-SITE DEPLOYMENT</span>
+                      </div>
+                      <div className="text-xs font-bold text-white font-cinzel">
+                        Mobile Regional Operations Center
+                      </div>
+                    </div>
+                    <span className="text-[10px] font-mono px-2.5 py-1 rounded bg-white/10 text-white border border-white/20 font-bold shrink-0">
+                      E-VERIFY &bull; OSHA
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Column: High-Density Typography & Tabular Operational Specs */}
+              <div className="lg:col-span-7 space-y-8 text-left">
+                
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-slate-900" />
+                    <span className="text-xs text-slate-900 uppercase tracking-wider font-bold">
+                      Client Advocacy &amp; Workforce Governance
+                    </span>
+                  </div>
+                  <h2 className="font-serif-luxury text-3xl sm:text-5xl font-light text-slate-900 leading-tight">
+                    Committed To Helping Our Clients Succeed.
+                  </h2>
+                  <p className="text-base sm:text-lg text-slate-600 font-normal leading-relaxed pt-1">
+                    Our client's success is our top priority, and we strive to deliver exceptional staffing support, candidate advocacy, and tailored workforce counsel every step of the way. Trust us to be your reliable workforce partner, committed to achieving your operational goals.
+                  </p>
+                </div>
+
+                {/* High-Density Tabular Specification Matrix (Shadcn Card Style) */}
+                <div ref={metricsRef} className="space-y-3">
+                  
+                  {/* Metric 1 */}
+                  <div className="shadcn-card-light p-4.5 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="space-y-1 sm:w-1/3">
+                      <span className="text-[10px] font-mono font-bold tracking-wider uppercase text-slate-500 block">
+                        SPEC 01 &bull; TENURE
+                      </span>
+                      <div className="text-sm font-bold text-slate-900 uppercase tracking-wide">
+                        Retention Metric
+                      </div>
+                    </div>
+                    <div className="text-3xl sm:text-4xl font-black text-slate-900 font-mono tracking-tight sm:w-1/3">
+                      <DialCounter text="98.4" suffix="%" isInView={isMetricsInView} />
+                    </div>
+                    <div className="text-xs text-slate-500 leading-snug sm:w-1/3 border-t sm:border-t-0 sm:border-l border-slate-100 pt-2 sm:pt-0 sm:pl-4">
+                      Measured 90-day retention across medical &amp; commercial facility placements.
+                    </div>
+                  </div>
+
+                  {/* Metric 2 */}
+                  <div className="shadcn-card-light p-4.5 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="space-y-1 sm:w-1/3">
+                      <span className="text-[10px] font-mono font-bold tracking-wider uppercase text-slate-500 block">
+                        SPEC 02 &bull; BENCH CAPACITY
+                      </span>
+                      <div className="text-sm font-bold text-slate-900 uppercase tracking-wide">
+                        Active Talent Bench
+                      </div>
+                    </div>
+                    <div className="text-3xl sm:text-4xl font-black text-slate-900 font-mono tracking-tight sm:w-1/3">
+                      <DialCounter text="540" suffix="+" isInView={isMetricsInView} />
+                    </div>
+                    <div className="text-xs text-slate-500 leading-snug sm:w-1/3 border-t sm:border-t-0 sm:border-l border-slate-100 pt-2 sm:pt-0 sm:pl-4">
+                      Primary-source verified professionals ready for rapid on-site deployment.
+                    </div>
+                  </div>
+
+                  {/* Metric 3 */}
+                  <div className="shadcn-card-light p-4.5 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="space-y-1 sm:w-1/3">
+                      <span className="text-[10px] font-mono font-bold tracking-wider uppercase text-slate-500 block">
+                        SPEC 03 &bull; RAPID DISPATCH
+                      </span>
+                      <div className="text-sm font-bold text-slate-900 uppercase tracking-wide">
+                        Operational Dispatch
+                      </div>
+                    </div>
+                    <div className="text-3xl sm:text-4xl font-black text-slate-900 font-mono tracking-tight sm:w-1/3">
+                      <DialCounter text="24/7/365" highlightAfterSlash isInView={isMetricsInView} />
+                    </div>
+                    <div className="text-xs text-slate-500 leading-snug sm:w-1/3 border-t sm:border-t-0 sm:border-l border-slate-100 pt-2 sm:pt-0 sm:pl-4">
+                      Direct on-call dispatch desk with under 4-hour emergency response window.
+                    </div>
+                  </div>
+
+                </div>
+
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+      {/* ──────────────────────────────────────────────────────────
+          2B. INTERACTIVE DIAGNOSTIC ASSESSMENT STRIP (PURE BLACK THEME)
+      ────────────────────────────────────────────────────────── */}
+      <section className="relative py-14 px-4 sm:px-8 lg:px-14 bg-black text-white border-t border-b border-white/10">
+        <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-8">
+          
+          <div className="space-y-3 text-left max-w-2xl">
+            <div className="flex items-center gap-3">
+              <span className="w-2 h-2 rounded-full bg-white" />
+              <span className="text-xs uppercase tracking-wider text-zinc-400 font-mono font-semibold">
+                Workforce Diagnostic Tool
+              </span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight leading-tight">
+              Identify Your Exact Workforce Bottleneck in 180 Seconds.
+            </h2>
+            <div className="flex flex-wrap gap-2 pt-1 text-xs text-zinc-400 font-mono">
+              <span className="px-3 py-1 rounded-full bg-white/5 border border-white/10">Clinical Coverage</span>
+              <span className="px-3 py-1 rounded-full bg-white/5 border border-white/10">OSHA Compliance</span>
+              <span className="px-3 py-1 rounded-full bg-white/5 border border-white/10">Fractional HR</span>
+              <span className="px-3 py-1 rounded-full bg-white/5 border border-white/10">Retention Audit</span>
+            </div>
+          </div>
+
+          <div className="w-full sm:w-auto shrink-0 flex items-center justify-center">
+            <button
+              onClick={() => setActiveTab('assessment')}
+              className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-white hover:bg-zinc-200 text-black font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg transition-all cursor-pointer"
+            >
+              <span>RUN DIAGNOSTIC ASSESSMENT</span>
+              <ArrowRight className="w-4 h-4 ml-1" />
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+      {/* ──────────────────────────────────────────────────────────
+          3. PRACTICE AREAS (IMAGE 1 3D PENCIL / HELICAL RIBBON SHOWCASE)
+      ────────────────────────────────────────────────────────── */}
+      <HowWeCanHelpHelix 
+        practiceData={practiceData}
+        selectedIndex={selectedPracticeIndex}
+        onSelectIndex={setSelectedPracticeIndex}
+        setActiveTab={setActiveTab}
+      />
+
+      {/* ──────────────────────────────────────────────────────────
+          4. PROOF OF CRAFT (WHY MOVING FORWARD SOLUTIONS?)
+      ────────────────────────────────────────────────────────── */}
+      <section id="why-us-section" className="relative py-20 sm:py-28 px-4 sm:px-8 lg:px-14 bg-white text-slate-900 border-t border-slate-200/60 overflow-hidden bg-luxury-grid">
+        <div className="max-w-7xl mx-auto space-y-12 relative z-10">
+          
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 sm:gap-16 items-start">
+            
+            {/* Left Column: Editorial Thesis & Executive Card */}
+            <div className="lg:col-span-5 space-y-6 text-left">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-slate-900" />
+                <span className="text-xs uppercase tracking-wider font-bold text-slate-900 block">
+                  Workforce Governance &amp; Assurance
+                </span>
+              </div>
+
+              <h2 className="font-serif-luxury text-3xl sm:text-5xl font-light text-slate-900 leading-tight">
+                Why Moving Forward Solutions?
+              </h2>
+
+              <p className="text-sm sm:text-base text-slate-600 font-normal leading-relaxed">
+                At Moving Forward Solutions Company, we understand that choosing the right staffing and workforce partner is crucial for achieving successful outcomes in your facilities and projects. We firmly believe that our firm stands out from the rest for the following reasons.
+              </p>
+
+              {/* Founder Quote Card with Architectural Accent */}
+              <div className="shadcn-card-light p-6 space-y-3 relative overflow-hidden bg-slate-50 border border-slate-200 rounded-2xl shadow-sm">
+                <div className="absolute top-0 left-0 bottom-0 w-1.5 bg-slate-900" />
+                <p className="text-xs sm:text-sm italic text-slate-700 leading-relaxed font-serif-luxury pl-2">
+                  &ldquo;No one-size-fits-all quotas. We align our talent pipeline directly with your operational safety protocols, license compliance, and shift schedules.&rdquo;
+                </p>
+                <div className="text-xs text-slate-500 font-medium pl-2 flex items-center justify-between border-t border-slate-200 pt-2">
+                  <span>— Travis &amp; Ebonee Wells</span>
+                  <span className="text-[10px] font-mono text-slate-900 font-bold uppercase">Co-Founders</span>
+                </div>
+              </div>
+
+              {/* 4 Quick Assurance Pills (Monochrome black/white theme) */}
+              <div className="grid grid-cols-2 gap-2 pt-1 text-[11px] font-medium text-slate-700">
+                <div className="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
+                  <Check className="w-3.5 h-3.5 text-slate-900 shrink-0" />
+                  <span>Statutory W-2 Shield</span>
+                </div>
+                <div className="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
+                  <Check className="w-3.5 h-3.5 text-slate-900 shrink-0" />
+                  <span>Primary-Source Audited</span>
+                </div>
+                <div className="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
+                  <Check className="w-3.5 h-3.5 text-slate-900 shrink-0" />
+                  <span>24/7 On-Call Dispatch</span>
+                </div>
+                <div className="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
+                  <Check className="w-3.5 h-3.5 text-slate-900 shrink-0" />
+                  <span>AHCA &amp; OSHA Ready</span>
+                </div>
+              </div>
+
+              <div className="pt-2">
+                <button
+                  onClick={openConsultationModal}
+                  className="w-full sm:w-auto justify-center px-6 py-3 rounded-full bg-slate-900 hover:bg-slate-800 text-white font-mono text-xs uppercase tracking-wider flex items-center gap-2 shadow-md transition-all cursor-pointer"
+                >
+                  <span>Book Consultation With Leadership</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Right Column: Operational Proof Checklist & Accordion */}
+            <div className="lg:col-span-7 space-y-3.5">
+              {operationalProofs.map((item, index) => {
+                const isOpen = openAccordion === index;
+                return (
+                  <div 
+                    key={index} 
+                    className={`rounded-2xl border transition-all duration-200 overflow-hidden ${
+                      isOpen 
+                        ? 'border-slate-900 bg-slate-50 shadow-md' 
+                        : 'border-slate-200 bg-white hover:border-slate-400 shadow-sm'
+                    }`}
+                  >
+                    <button
+                      onClick={() => setOpenAccordion(isOpen ? -1 : index)}
+                      className="w-full p-5 sm:p-6 flex items-center justify-between text-left group cursor-pointer"
+                      aria-expanded={isOpen}
+                    >
+                      <div className="flex items-center gap-4">
+                        <span className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold font-mono transition-colors shrink-0 ${
+                          isOpen ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-800'
+                        }`}>
+                          {item.step}
+                        </span>
+                        <span className="text-sm sm:text-base font-bold text-slate-900">
+                          {item.title}
+                        </span>
+                      </div>
+                      <ChevronDown 
+                        className={`w-4 h-4 text-slate-500 transition-transform duration-200 shrink-0 ${
+                          isOpen ? 'rotate-180 text-slate-900' : ''
+                        }`} 
+                      />
+                    </button>
+
+                    <AnimatePresence>
+                      {isOpen && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: 'auto' }}
+                          exit={{ opacity: 0, height: 0 }}
+                          transition={{ duration: 0.2 }}
+                          className="overflow-hidden px-6 pb-6 pt-0 text-sm text-slate-600 leading-relaxed space-y-2.5 border-t border-slate-200 mt-1 pt-3.5 sm:ml-12"
+                        >
+                          <p>{item.content}</p>
+                          <div className="text-xs text-slate-800 font-semibold pt-1 font-mono flex items-center gap-1.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-slate-900" />
+                            <span>{item.meta}</span>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      {/* ──────────────────────────────────────────────────────────
+          5. MEET THE PROS / EXECUTIVE LEADERSHIP (WHITE TOP / NAVY BOTTOM)
+      ────────────────────────────────────────────────────────── */}
+      <section id="leadership-section" className="relative overflow-hidden">
+        
+        {/* TOP PORTION: Executive Founders (CRISP LIGHT SLATE WITH EDITORIAL FRAMES) */}
+        <div className="py-20 sm:py-28 px-4 sm:px-8 lg:px-14 bg-[#f8fafc] text-slate-900 border-t border-slate-200/60 overflow-hidden bg-luxury-grid">
+          <div className="max-w-7xl mx-auto space-y-12 relative z-10">
+            
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between border-b border-slate-200/80 pb-4 gap-4">
+              <div className="space-y-1 text-left">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-slate-900" />
+                  <span className="text-xs uppercase tracking-wider text-slate-900 font-bold block">
+                    Executive Leadership
+                  </span>
+                </div>
+                <h2 className="font-serif-luxury text-3xl sm:text-5xl font-light text-slate-900">
+                  Our Leadership.
+                </h2>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-500 max-w-md text-left sm:text-right">
+                Practicing healthcare and industrial leaders dedicated to client operational integrity.
+              </p>
+            </div>
+
+            {/* 2 Top Leadership Cards (Asymmetric Editorial Bento Grid with Image 2 Color Box Headers) */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+              
+              {/* Card 1: Travis Wells (Featured 7-Col) */}
+              <div className="lg:col-span-7 bg-white rounded-[32px] border border-slate-200/90 shadow-xl overflow-hidden text-left relative group flex flex-col justify-between">
+                {/* Image 2 Top Color Box Header */}
+                <div className="bg-slate-900 text-white px-6 sm:px-8 py-3 flex items-center justify-between font-mono text-[11px] font-bold tracking-widest uppercase shadow-sm">
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck className="w-3.5 h-3.5 text-white" />
+                    <span>Founder &amp; Owner</span>
+                  </div>
+                  <span className="text-[10px] font-mono tracking-wider opacity-70">DIR-ID: #MFSC-TW-01</span>
+                </div>
+
+                <div className="p-7 sm:p-9 space-y-5 flex-1 flex flex-col justify-between">
+                  <div className="h-[340px] sm:h-[400px] rounded-2xl bg-slate-900 overflow-hidden relative shadow-inner border border-slate-200/80">
+                    <img 
+                      src="/team/Brand Identity/Team Headshots/Travis Wells.PNG" 
+                      alt="Travis Wells - Founder / Owner"
+                      className="w-full h-full object-cover object-top group-hover:scale-103 transition-transform duration-700" 
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent pointer-events-none" />
+
+                    <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
+                      <span className="bg-black/85 backdrop-blur-md text-white border border-white/15 px-3 py-1.5 rounded-full text-xs uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5">
+                        <ShieldCheck className="w-3.5 h-3.5 text-zinc-300" />
+                        <span>OSHA 30 Safety Director</span>
+                      </span>
+                      <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-white/20 text-white border border-white/30 font-bold backdrop-blur-md">
+                        15+ YRS EXP
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2 pt-2">
+                    <div className="flex items-baseline justify-between border-b border-slate-100 pb-2">
+                      <div>
+                        <h3 className="text-2xl font-bold tracking-tight text-slate-900 font-cinzel">
+                          Travis Wells
+                        </h3>
+                        <span className="text-[11px] font-mono text-slate-400">Gulf Coast Workforce Director</span>
+                      </div>
+                      <span className="text-xs font-mono font-bold text-slate-700 uppercase tracking-wider">
+                        Executive Member
+                      </span>
+                    </div>
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed pt-1">
+                      Directs commercial construction staffing, industrial safety protocols, and trade labor deployment across Mobile and Baldwin counties. Over 15 years overseeing Gulf Coast civil and industrial craft labor.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Card 2: Ebonee Wells (Accent 5-Col - Image 2 LIME GREEN Color Box Header) */}
+              <div className="lg:col-span-5 bg-white rounded-[32px] border border-slate-200/90 shadow-xl overflow-hidden text-left relative group flex flex-col justify-between">
+                {/* Image 2 Top Color Box Header - LIME GREEN for Second Text */}
+                <div className="bg-[#a3e635] text-black px-6 sm:px-8 py-3 flex items-center justify-between font-mono text-[11px] font-bold tracking-widest uppercase shadow-sm">
+                  <div className="flex items-center gap-2">
+                    <HeartPulse className="w-3.5 h-3.5 text-black" />
+                    <span>Co-Founder &amp; COO</span>
+                  </div>
+                  <span className="text-[10px] font-mono tracking-wider text-black/75">DIR-ID: #MFSC-EW-02</span>
+                </div>
+
+                <div className="p-7 sm:p-9 space-y-5 flex-1 flex flex-col justify-between">
+                  <div className="h-[340px] sm:h-[400px] rounded-2xl bg-slate-900 overflow-hidden relative shadow-inner border border-slate-200/80">
+                    <img 
+                      src="/team/Brand Identity/Team Headshots/Ebonee Wells.PNG" 
+                      alt="Ebonee Wells - Co-Founder & COO"
+                      className="w-full h-full object-cover object-top group-hover:scale-103 transition-transform duration-700" 
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent pointer-events-none" />
+
+                    <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
+                      <span className="bg-black/85 backdrop-blur-md text-white border border-white/15 px-3 py-1.5 rounded-full text-xs uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5">
+                        <HeartPulse className="w-3.5 h-3.5 text-zinc-300" />
+                        <span>Registered Nurse, BSN</span>
+                      </span>
+                      <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-white/20 text-white border border-white/30 font-bold backdrop-blur-md">
+                        BOARD VERIFIED
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2 pt-2">
+                    <div className="flex items-baseline justify-between border-b border-slate-100 pb-2">
+                      <div>
+                        <h3 className="text-2xl font-bold tracking-tight text-slate-900 font-cinzel">
+                          Ebonee Wells
+                        </h3>
+                        <span className="text-[11px] font-mono text-slate-400">Clinical Healthcare Director</span>
+                      </div>
+                      <span className="text-xs font-mono font-bold text-slate-700 uppercase tracking-wider">
+                        Executive Member
+                      </span>
+                    </div>
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed pt-1">
+                      Practicing clinical nurse overseeing healthcare vetting rigor, nursing credentials, and fractional HR execution. Ensures every clinical placement meets Joint Commission and AHCA compliance standards.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+
+        {/* BOTTOM PORTION: Firm Story & Staffing Directors (PURE BLACK WITH LUXURY GRID) */}
+        <div className="bg-black text-white py-20 px-4 sm:px-8 lg:px-14 border-t border-slate-800 overflow-hidden bg-luxury-grid-dark">
+          <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
+            
+            {/* Left Column: About Our Firm Copy & Pill Button */}
+            <div className="lg:col-span-4 space-y-6 text-left">
+              <div className="flex items-center gap-2">
+                <span className="luxury-pill-badge">
+                  Regional Footprint
+                </span>
+              </div>
+              <h3 className="font-serif-luxury text-2xl sm:text-4xl font-light text-white leading-tight">
+                Rooted in Mobile. Deployed Across the Gulf Coast.
+              </h3>
+              <p className="text-sm text-zinc-400 font-normal leading-relaxed">
+                We're one of the leading workforce and talent strategy firms in Mobile, AL. With a solid reputation built on years of successful placements and satisfied clients, our firm has established itself as a trusted name in the industry.
+              </p>
+              <button
+                onClick={() => setActiveTab('about')}
+                className="luxury-btn-primary flex items-center gap-2 cursor-pointer"
+              >
+                <span>ABOUT OUR FIRM</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Right Columns: Dorianna & Jamiea Cards (Asymmetric Bento 7:5 with Image 2 Color Box Headers) */}
+            <div className="lg:col-span-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+              
+              {/* Card 3: Dorianna Cochran (7-Col) */}
+              <div className="lg:col-span-7 bg-[#101014] rounded-[28px] border border-white/10 hover:border-white/25 overflow-hidden text-left relative group flex flex-col justify-between transition-all">
+                {/* Image 2 Top Color Box Header */}
+                <div className="bg-white text-black px-5 py-2.5 flex items-center justify-between font-mono text-[10px] font-bold tracking-widest uppercase shadow-sm">
+                  <span>Director of Staffing</span>
+                  <span className="text-[9px] opacity-70">HEALTHCARE LEAD</span>
+                </div>
+
+                <div className="p-6 sm:p-7 space-y-4 flex-1 flex flex-col justify-between">
+                  <div className="h-[280px] sm:h-[320px] rounded-2xl bg-zinc-900 overflow-hidden relative border border-white/10">
+                    <img 
+                      src="/team/Brand Identity/Team Headshots/Dorianna Cochran.PNG" 
+                      alt="Dorianna Cochran - Director of Staffing"
+                      className="w-full h-full object-cover object-top group-hover:scale-103 transition-transform duration-700" 
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
+
+                    <div className="absolute bottom-3 left-3 bg-black/80 backdrop-blur-md text-white px-3 py-1 rounded-full text-[10px] font-mono uppercase tracking-wider border border-white/10">
+                      Clinical Sourcing Lead
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <div className="flex items-baseline justify-between border-b border-white/10 pb-1.5">
+                      <h4 className="text-base font-bold uppercase tracking-wider text-white font-cinzel">
+                        Dorianna Cochran
+                      </h4>
+                      <span className="text-xs text-zinc-400 font-semibold font-mono">Operations</span>
+                    </div>
+                    <p className="text-xs text-zinc-400 leading-relaxed pt-1">
+                      Specializing in rapid healthcare placement, client onboarding, and clinical credential verifications across Gulf facilities.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Card 4: Jamiea Porter (5-Col - Image 2 LIME GREEN Color Box Header) */}
+              <div className="lg:col-span-5 bg-[#101014] rounded-[28px] border border-white/10 hover:border-white/25 overflow-hidden text-left relative group flex flex-col justify-between transition-all">
+                {/* Image 2 Top Color Box Header - LIME GREEN for Second Text */}
+                <div className="bg-[#a3e635] text-black px-5 py-2.5 flex items-center justify-between font-mono text-[10px] font-bold tracking-widest uppercase shadow-sm">
+                  <span>Lead Recruitment</span>
+                  <span className="text-[9px] opacity-80">TRADE SPECIALIST</span>
+                </div>
+
+                <div className="p-6 sm:p-7 space-y-4 flex-1 flex flex-col justify-between">
+                  <div className="h-[280px] sm:h-[320px] rounded-2xl bg-zinc-900 overflow-hidden relative border border-white/10">
+                    <img 
+                      src="/team/Brand Identity/Team Headshots/Jamiea Porter.PNG" 
+                      alt="Jamiea Porter - Lead Recruitment Specialist"
+                      className="w-full h-full object-cover object-top group-hover:scale-103 transition-transform duration-700" 
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
+
+                    <div className="absolute bottom-3 left-3 bg-black/80 backdrop-blur-md text-white px-3 py-1 rounded-full text-[10px] font-mono uppercase tracking-wider border border-white/10">
+                      Trade Talent Specialist
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <div className="flex items-baseline justify-between border-b border-white/10 pb-1.5">
+                      <h4 className="text-base font-bold uppercase tracking-wider text-white font-cinzel">
+                        Jamiea Porter
+                      </h4>
+                      <span className="text-xs text-zinc-400 font-semibold font-mono">Recruitment</span>
+                    </div>
+                    <p className="text-xs text-zinc-400 leading-relaxed pt-1">
+                      Matching skilled construction trades and executive candidates with top Gulf Coast industrial and corporate organizations.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+
+      </section>
+
+      {/* ──────────────────────────────────────────────────────────
+          6. AWARD WINNING STANDARDS & REGULATORY COMPLIANCE (CRISP WHITE)
+          Rolling Dial Wheel showing standards one by one
+      ────────────────────────────────────────────────────────── */}
+      <section id="standards-section" className="relative py-20 sm:py-28 px-4 sm:px-8 lg:px-14 bg-white text-slate-900 border-t border-slate-200/60 overflow-hidden bg-luxury-grid">
+        <div className="max-w-7xl mx-auto space-y-12 relative z-10">
+          
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            
+            {/* Left Column: Rolling Dial Wheel matching reference design (Desktop/Tablet Large) */}
+            <div className="hidden lg:block lg:col-span-6">
+              <StandardsDialWheel
+                standards={AWARD_STANDARDS}
+                activeIndex={activeStandardIndex}
+                onSelectIndex={(idx) => setActiveStandardIndex(idx)}
+                isRolling={isDialRolling}
+                setIsRolling={setIsDialRolling}
+              />
+            </div>
+
+            {/* Right Column / Full width on mobile: 3D Stacked Deck of Cards */}
+            <div className="lg:col-span-6 pl-0 lg:pl-4">
+              <StandardsStackedDeck
+                standards={AWARD_STANDARDS}
+                activeIndex={activeStandardIndex}
+                onSelectIndex={(idx) => setActiveStandardIndex(idx)}
+              />
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+      {/* ──────────────────────────────────────────────────────────
+          7. VERIFIED CLIENT TESTIMONIALS (PURE BLACK WITH LUXURY GRID)
+      ────────────────────────────────────────────────────────── */}
+      <section className="relative py-24 sm:py-32 px-4 sm:px-8 lg:px-14 bg-black text-white border-t border-slate-800 text-center overflow-hidden bg-luxury-grid-dark">
+        <div className="max-w-4xl mx-auto space-y-10 relative z-10">
+          
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 bg-white/5 px-3.5 py-1 rounded-full border border-white/15">
+              <span className="w-1.5 h-1.5 rounded-full bg-white" />
+              <span className="text-[11px] uppercase tracking-wider text-zinc-300 font-mono font-semibold">
+                Client Partner Feedback
+              </span>
+            </div>
+            <h2 className="text-3xl sm:text-5xl font-bold text-white tracking-tight">
+              What Our Partners Say
+            </h2>
+          </div>
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={currentReviewIndex}
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -15 }}
+              transition={{ duration: 0.3 }}
+              className="p-5 sm:p-10 lg:p-12 space-y-6 text-left max-w-3xl mx-auto shadow-2xl relative overflow-hidden rounded-2xl sm:rounded-[32px] bg-[#0a0a0c] border border-white/10"
+            >
+              <div className="flex items-center justify-between border-b border-white/10 pb-6">
+                <div className="flex items-center gap-4">
+                  <div className="w-14 h-14 rounded-full border border-white/20 overflow-hidden shrink-0 shadow-md">
+                    <img 
+                      src={reviews[currentReviewIndex].avatar} 
+                      alt={reviews[currentReviewIndex].author}
+                      className="w-full h-full object-cover" 
+                    />
+                  </div>
+                  <div>
+                    <div className="text-base font-bold text-white tracking-wide">
+                      {reviews[currentReviewIndex].author}
+                    </div>
+                    <div className="text-xs text-zinc-400 font-mono">
+                      {reviews[currentReviewIndex].title}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="text-white text-sm tracking-widest hidden sm:block">
+                  &#9733;&#9733;&#9733;&#9733;&#9733;
+                </div>
+              </div>
+
+              <p className="text-base sm:text-lg text-zinc-200 leading-relaxed font-serif-luxury italic">
+                &ldquo;{reviews[currentReviewIndex].quote}&rdquo;
+              </p>
+
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between text-xs text-zinc-400 pt-2 border-t border-white/5 font-mono gap-1">
+                <span>Verified Gulf Coast Client Partner</span>
+                <span className="text-white font-semibold">Long-Term Placement Tenancy</span>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+
+          <div className="pt-2 flex items-center justify-center gap-6">
+            <button
+              onClick={handlePrevReview}
+              className="w-11 h-11 rounded-full bg-white/5 hover:bg-white hover:text-black text-white flex items-center justify-center transition-all cursor-pointer border border-white/10 shadow-md"
+              aria-label="Previous Review"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+
+            <span className="text-xs text-zinc-400 font-mono">
+              {String(currentReviewIndex + 1).padStart(2, '0')} / {String(reviews.length).padStart(2, '0')}
+            </span>
+
+            <button
+              onClick={handleNextReview}
+              className="w-11 h-11 rounded-full bg-white/5 hover:bg-white hover:text-black text-white flex items-center justify-center transition-all cursor-pointer border border-white/10 shadow-md"
+              aria-label="Next Review"
+            >
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+      {/* End of sliding content container */}
+      </div>
+
+    </div>
   );
 }

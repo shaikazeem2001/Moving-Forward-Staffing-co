@@ -1,9 +1,8 @@
 import React, { useEffect, useRef } from "react";
 import { gsap } from "gsap";
+import defaultPeepsImg from "../../assets/images/peeps/all-peeps.png";
 
-const DEFAULT_PEEPS_SRC = `${import.meta.env.BASE_URL}images/peeps/all-peeps.png`;
-
-const CrowdCanvas = ({ src = DEFAULT_PEEPS_SRC, rows = 15, cols = 7 }) => {
+const CrowdCanvas = ({ src = defaultPeepsImg, rows = 15, cols = 7 }) => {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -13,17 +12,7 @@ const CrowdCanvas = ({ src = DEFAULT_PEEPS_SRC, rows = 15, cols = 7 }) => {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    // Resolve path dynamically against Vite base path for subfolder/Hostinger compatibility
-    let resolvedSrc = src;
-    if (src.startsWith('/') && !src.startsWith(import.meta.env.BASE_URL)) {
-      resolvedSrc = `${import.meta.env.BASE_URL}${src.replace(/^\/+/, '')}`;
-    }
-
-    const config = {
-      src: resolvedSrc,
-      rows,
-      cols,
-    };
+    const resolvedSrc = src || defaultPeepsImg;
 
     // UTILS
     const randomRange = (min, max) => min + Math.random() * (max - min);
@@ -137,7 +126,7 @@ const CrowdCanvas = ({ src = DEFAULT_PEEPS_SRC, rows = 15, cols = 7 }) => {
     };
 
     // MAIN
-    const img = document.createElement("img");
+    const img = new Image();
     const stage = { width: 0, height: 0 };
 
     const allPeeps = [];
@@ -147,9 +136,8 @@ const CrowdCanvas = ({ src = DEFAULT_PEEPS_SRC, rows = 15, cols = 7 }) => {
     let isInitialized = false;
 
     const createPeeps = () => {
-      const { rows, cols } = config;
       const { naturalWidth: width, naturalHeight: height } = img;
-      if (!width || !height) return;
+      if (!width || !height) return false;
 
       const total = rows * cols;
       const rectWidth = width / rows;
@@ -169,16 +157,17 @@ const CrowdCanvas = ({ src = DEFAULT_PEEPS_SRC, rows = 15, cols = 7 }) => {
           }),
         );
       }
+      return true;
     };
 
     const initCrowd = () => {
       while (availablePeeps.length) {
-        addPeepToCrowd().walk.progress(Math.random());
+        addPeepToCrowd()?.walk?.progress(Math.random());
       }
     };
 
     const addPeepToCrowd = () => {
-      if (!availablePeeps.length) return;
+      if (!availablePeeps.length) return null;
       const peep = removeRandomFromArray(availablePeeps);
       const walk = getRandomFromArray(walks)({
         peep,
@@ -216,10 +205,18 @@ const CrowdCanvas = ({ src = DEFAULT_PEEPS_SRC, rows = 15, cols = 7 }) => {
     const resize = () => {
       if (!canvas) return;
       const dpr = window.devicePixelRatio || 1;
-      stage.width = canvas.clientWidth || window.innerWidth;
-      stage.height = canvas.clientHeight || 500;
-      canvas.width = stage.width * dpr;
-      canvas.height = stage.height * dpr;
+      const width = canvas.clientWidth || canvas.parentElement?.clientWidth || window.innerWidth;
+      const height = canvas.clientHeight || canvas.parentElement?.clientHeight || 500;
+      
+      stage.width = width;
+      stage.height = height;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+
+      if (allPeeps.length === 0) {
+        const created = createPeeps();
+        if (!created) return;
+      }
 
       crowd.forEach((peep) => {
         if (peep.walk) peep.walk.kill();
@@ -234,27 +231,48 @@ const CrowdCanvas = ({ src = DEFAULT_PEEPS_SRC, rows = 15, cols = 7 }) => {
 
     const init = () => {
       if (isInitialized) return;
+      const created = createPeeps();
+      if (!created) return;
       isInitialized = true;
-      createPeeps();
       resize();
       gsap.ticker.add(render);
     };
 
-    img.onload = init;
-    img.onerror = (e) => {
-      console.warn("CrowdCanvas: Failed to load image at", config.src);
+    img.onload = () => {
+      init();
     };
 
-    img.src = config.src;
+    img.onerror = (e) => {
+      console.warn("CrowdCanvas: Failed to load image at", resolvedSrc);
+    };
+
+    img.src = resolvedSrc;
+
     if (img.complete && img.naturalWidth) {
       init();
     }
 
-    const handleResize = () => resize();
+    const resizeObserver = new ResizeObserver(() => {
+      if (isInitialized) {
+        resize();
+      } else if (img.complete && img.naturalWidth) {
+        init();
+      }
+    });
+
+    resizeObserver.observe(canvas);
+    if (canvas.parentElement) {
+      resizeObserver.observe(canvas.parentElement);
+    }
+
+    const handleResize = () => {
+      if (isInitialized) resize();
+    };
     window.addEventListener("resize", handleResize);
 
     return () => {
       window.removeEventListener("resize", handleResize);
+      resizeObserver.disconnect();
       gsap.ticker.remove(render);
       crowd.forEach((peep) => {
         if (peep.walk) peep.walk.kill();
@@ -269,18 +287,15 @@ const CrowdCanvas = ({ src = DEFAULT_PEEPS_SRC, rows = 15, cols = 7 }) => {
 
 const Skiper39 = () => {
   return (
-    <div className="relative h-[80vh] min-h-[500px] w-full bg-white dark:bg-[#070b14] text-black dark:text-white overflow-hidden">
-      <div className="top-12 sm:top-16 absolute left-1/2 grid -translate-x-1/2 content-start justify-items-center gap-4 text-center z-10">
-        <span className="relative max-w-[16ch] text-xs font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400 opacity-70 after:absolute after:left-1/2 after:top-full after:mt-2 after:h-16 after:w-px after:-translate-x-1/2 after:bg-gradient-to-b after:from-emerald-500 after:to-slate-300 dark:after:to-slate-700 after:content-['']">
-          Crowd Canvas
-        </span>
-        <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white pt-12">
-          Empowering Professionals & Businesses <br />
-          <span className="text-emerald-600 dark:text-emerald-400">Across the Gulf Coast</span>
+    <div className="relative h-[80vh] min-h-[500px] w-full bg-black text-white overflow-hidden border-t border-slate-800/80">
+      <div className="top-12 sm:top-16 absolute left-1/2 grid -translate-x-1/2 content-start justify-items-center gap-4 text-center z-10 px-4">
+        <h2 className="font-serif-luxury text-2xl sm:text-4xl lg:text-5xl font-normal tracking-tight text-white">
+          Empowering Professionals &amp; Businesses <br />
+          <span className="text-zinc-300 italic">Across the Gulf Coast.</span>
         </h2>
       </div>
-      <div className="absolute bottom-0 h-full w-full">
-        <CrowdCanvas src={`${import.meta.env.BASE_URL}images/peeps/all-peeps.png`} rows={15} cols={7} />
+      <div className="absolute bottom-0 h-full w-full opacity-90">
+        <CrowdCanvas src={defaultPeepsImg} rows={15} cols={7} />
       </div>
     </div>
   );
