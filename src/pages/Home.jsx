@@ -30,7 +30,7 @@ import HowWeCanHelpHelix from '../components/HowWeCanHelpHelix';
 
 // ── KEYBOARD TYPEWRITER HOOK ──
 function useTypewriter({
-  text = "what do you need to move forward",
+  text = "What Do You Need To Move Forward",
   typingSpeed = 75,
   deletingSpeed = 35,
   pauseDuration = 2000,
@@ -604,10 +604,6 @@ function StandardsStackedDeck({
 }
 
 export default function Home({ setActiveTab, openConsultationModal }) {
-  // Ref & InView observer for Section 2 Dial Tumbler Counters
-  const metricsRef = useRef(null);
-  const isMetricsInView = useInView(metricsRef, { once: true, amount: 0.1 });
-
   // Scroll parallax for Hero pinning and smooth card slide-over transition
   const spacerRef = useRef(null);
   const { scrollYProgress } = useScroll({
@@ -625,22 +621,9 @@ export default function Home({ setActiveTab, openConsultationModal }) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Rolling Dial Wheel State for Award Winning Standards
-  const [activeStandardIndex, setActiveStandardIndex] = useState(0);
-  const [isDialRolling, setIsDialRolling] = useState(true);
-
-  // Auto-roll standards dial every 2.0 seconds (Image 4 synchronized sliding deck)
-  useEffect(() => {
-    if (!isDialRolling) return;
-    const interval = setInterval(() => {
-      setActiveStandardIndex((prev) => (prev + 1) % AWARD_STANDARDS.length);
-    }, 2000);
-    return () => clearInterval(interval);
-  }, [isDialRolling]);
-
   // Keyboard Typewriter for Hero Headline
   const displayText = useTypewriter({
-    text: "what do you need to move forward",
+    text: "What Do You Need To Move Forward",
     typingSpeed: 75,
     deletingSpeed: 35,
     pauseDuration: 2000,
@@ -674,7 +657,6 @@ export default function Home({ setActiveTab, openConsultationModal }) {
       headline: "Rapid clinical backfill with 100% Alabama Board of Nursing verified credentials.",
       roles: ["Registered Nurses (Telemetry, ER, Med-Surg)", "Licensed Practical Nurses (LPNs)", "Certified Nursing Assistants (CNAs)", "Clinical Lab & Phlebotomy Technicians"],
       metrics: [
-        { label: "Dispatch Response", value: "< 4 Hours", sub: "Emergency backfill window" },
         { label: "License Verification", value: "100%", sub: "Primary-source verified" },
         { label: "Compliance Standard", value: "Audit Ready", sub: "AHCA / Joint Commission aligned" }
       ],
@@ -731,32 +713,12 @@ export default function Home({ setActiveTab, openConsultationModal }) {
     {
       step: "01",
       title: "Client-Centered Scoping Protocol",
-      content: "We tailor every staffing engagement and talent placement to your unique operational timelines, culture, and safety requirements. No one-size-fits-all quotas.",
-      meta: "Requisition verified within 60 minutes"
+      content: "We tailor every staffing engagement and talent placement to your unique operational timelines, culture, and safety requirements. No one-size-fits-all quotas."
     },
     {
       step: "02",
       title: "Primary-Source Credential Verification",
-      content: "Every candidate undergoes comprehensive background screening, license verifications, and safety compliance checks before arriving on your job site or facility.",
-      meta: "Alabama Board of Nursing & OSHA 1926 primary verification"
-    },
-    {
-      step: "03",
-      title: "24/7 Direct Operational Dispatch",
-      content: "Whether responding to emergency medical shortages or rapid commercial project expansions, our 24/7 on-call dispatch team ensures dependable coverage with zero downtime.",
-      meta: "< 4-hour emergency clinician dispatch window"
-    },
-    {
-      step: "04",
-      title: "Complete Employer Liability Protection",
-      content: "We shoulder statutory employer liability, including W-2 payroll administration, federal/state withholding, unemployment insurance, and workers' compensation coverage.",
-      meta: "Full statutory W-2 & general liability coverage"
-    },
-    {
-      step: "05",
-      title: "Founder-Direct Executive Advocacy",
-      content: "Direct executive governance by Travis & Ebonee Wells. We maintain a verified 98.4% 12-month placement tenure benchmark across our healthcare and commercial network.",
-      meta: "98.4% verified 12-month placement tenure"
+      content: "Every candidate undergoes comprehensive background screening, license verifications, and safety compliance checks before arriving on your job site or facility."
     }
   ];
 
@@ -782,12 +744,17 @@ export default function Home({ setActiveTab, openConsultationModal }) {
             className="absolute inset-0 bg-black pointer-events-none z-20" 
           />
           
-          {/* Full-width Natural Team Photography Background (Zero Blur, Zero White Effect) */}
+          {/* Full-width Natural Team Photography Background with #162144 65% Overlay */}
           <div className="absolute inset-0 overflow-hidden pointer-events-none -z-10">
             <img 
               src="/extra-images/hr.jpg" 
               alt="MFSC Executive Workforce Strategy & Fractional HR Team" 
               className="w-full h-full object-cover object-center"
+            />
+            {/* Color Overlay: #162144 at 65% opacity */}
+            <div 
+              className="absolute inset-0 bg-[#162144]/65 pointer-events-none" 
+              style={{ backgroundColor: 'rgba(22, 33, 68, 0.65)' }} 
             />
           </div>
 
@@ -843,17 +810,10 @@ export default function Home({ setActiveTab, openConsultationModal }) {
               />
             </div>
 
-            {/* Large 98.4% Retention Metric Display with MFSC Logo Directly Below */}
+            {/* MFSC Logo and Scroll Down Indicator */}
             <div className="pt-2 sm:pt-4 flex flex-col items-center justify-center text-center">
-              <div className="text-3xl sm:text-5xl md:text-6xl font-serif-luxury font-black text-[#FAF7F2] tracking-tight leading-none drop-shadow-[0_3px_12px_rgba(0,0,0,0.9)]">
-                98.4%
-              </div>
-              <div className="text-[10px] sm:text-xs font-mono uppercase tracking-[0.25em] text-[#FAF7F2]/90 font-bold mt-1.5 drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]">
-                Retention
-              </div>
-              
-              {/* MFSC Logo with Background Below 98.4 */}
-              <div className="mt-2.5 sm:mt-3.5 w-12 h-12 sm:w-16 sm:h-16 rounded-full overflow-hidden border-2 border-white/80 shadow-2xl p-0.5 bg-white flex items-center justify-center hover:scale-105 transition-transform duration-300">
+              {/* MFSC Official Brand Logo */}
+              <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full overflow-hidden border-2 border-white/80 shadow-2xl p-0.5 bg-white flex items-center justify-center hover:scale-105 transition-transform duration-300">
                 <img 
                   src="/team/Brand%20Identity/Logo%20Family/MFSC%20LOGO%20WITH%20BACKGROUND%202.PNG" 
                   alt="MFSC Official Logo" 
@@ -963,63 +923,20 @@ export default function Home({ setActiveTab, openConsultationModal }) {
                   </p>
                 </div>
 
-                {/* High-Density Tabular Specification Matrix (Shadcn Card Style) */}
-                <div ref={metricsRef} className="space-y-3">
-                  
-                  {/* Metric 1 */}
-                  <div className="shadcn-card-light p-4.5 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="space-y-1 sm:w-1/3">
-                      <span className="text-[10px] font-mono font-bold tracking-wider uppercase text-slate-500 block">
-                        SPEC 01 &bull; TENURE
-                      </span>
-                      <div className="text-sm font-bold text-slate-900 uppercase tracking-wide">
-                        Retention Metric
-                      </div>
-                    </div>
-                    <div className="text-3xl sm:text-4xl font-black text-slate-900 font-mono tracking-tight sm:w-1/3">
-                      <DialCounter text="98.4" suffix="%" isInView={isMetricsInView} />
-                    </div>
-                    <div className="text-xs text-slate-500 leading-snug sm:w-1/3 border-t sm:border-t-0 sm:border-l border-slate-100 pt-2 sm:pt-0 sm:pl-4">
-                      Measured 90-day retention across medical &amp; commercial facility placements.
-                    </div>
-                  </div>
-
-                  {/* Metric 2 */}
-                  <div className="shadcn-card-light p-4.5 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="space-y-1 sm:w-1/3">
-                      <span className="text-[10px] font-mono font-bold tracking-wider uppercase text-slate-500 block">
-                        SPEC 02 &bull; BENCH CAPACITY
-                      </span>
-                      <div className="text-sm font-bold text-slate-900 uppercase tracking-wide">
-                        Active Talent Bench
-                      </div>
-                    </div>
-                    <div className="text-3xl sm:text-4xl font-black text-slate-900 font-mono tracking-tight sm:w-1/3">
-                      <DialCounter text="540" suffix="+" isInView={isMetricsInView} />
-                    </div>
-                    <div className="text-xs text-slate-500 leading-snug sm:w-1/3 border-t sm:border-t-0 sm:border-l border-slate-100 pt-2 sm:pt-0 sm:pl-4">
-                      Primary-source verified professionals ready for rapid on-site deployment.
-                    </div>
-                  </div>
-
-                  {/* Metric 3 */}
-                  <div className="shadcn-card-light p-4.5 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="space-y-1 sm:w-1/3">
-                      <span className="text-[10px] font-mono font-bold tracking-wider uppercase text-slate-500 block">
-                        SPEC 03 &bull; RAPID DISPATCH
-                      </span>
-                      <div className="text-sm font-bold text-slate-900 uppercase tracking-wide">
-                        Operational Dispatch
-                      </div>
-                    </div>
-                    <div className="text-3xl sm:text-4xl font-black text-slate-900 font-mono tracking-tight sm:w-1/3">
-                      <DialCounter text="24/7/365" highlightAfterSlash isInView={isMetricsInView} />
-                    </div>
-                    <div className="text-xs text-slate-500 leading-snug sm:w-1/3 border-t sm:border-t-0 sm:border-l border-slate-100 pt-2 sm:pt-0 sm:pl-4">
-                      Direct on-call dispatch desk with under 4-hour emergency response window.
-                    </div>
-                  </div>
-
+                <div className="pt-2 flex flex-wrap gap-4 items-center">
+                  <button
+                    onClick={() => setActiveTab('business-services')}
+                    className="px-6 py-3 rounded-full bg-slate-900 hover:bg-slate-800 text-white font-mono text-xs uppercase tracking-wider flex items-center gap-2 shadow-md transition-all cursor-pointer"
+                  >
+                    <span>Explore Business Solutions</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    onClick={openConsultationModal}
+                    className="px-6 py-3 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-900 font-mono text-xs uppercase tracking-wider flex items-center gap-2 border border-slate-200 transition-all cursor-pointer"
+                  >
+                    <span>Schedule Consultation</span>
+                  </button>
                 </div>
 
               </div>
@@ -1035,20 +952,13 @@ export default function Home({ setActiveTab, openConsultationModal }) {
         <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-8">
           
           <div className="space-y-3 text-left max-w-2xl">
-            <div className="flex items-center gap-3">
-              <span className="w-2 h-2 rounded-full bg-white" />
-              <span className="text-xs uppercase tracking-wider text-zinc-400 font-mono font-semibold">
-                Workforce Diagnostic Tool
-              </span>
-            </div>
             <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight leading-tight">
               Identify Your Exact Workforce Bottleneck in 180 Seconds.
             </h2>
             <div className="flex flex-wrap gap-2 pt-1 text-xs text-zinc-400 font-mono">
-              <span className="px-3 py-1 rounded-full bg-white/5 border border-white/10">Clinical Coverage</span>
-              <span className="px-3 py-1 rounded-full bg-white/5 border border-white/10">OSHA Compliance</span>
-              <span className="px-3 py-1 rounded-full bg-white/5 border border-white/10">Fractional HR</span>
-              <span className="px-3 py-1 rounded-full bg-white/5 border border-white/10">Retention Audit</span>
+              <span className="px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10">Onboarding Efficiency</span>
+              <span className="px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10">Turnover Metrics</span>
+              <span className="px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10">Managerial Bandwidth</span>
             </div>
           </div>
 
@@ -1057,7 +967,7 @@ export default function Home({ setActiveTab, openConsultationModal }) {
               onClick={() => setActiveTab('assessment')}
               className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-white hover:bg-zinc-200 text-black font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg transition-all cursor-pointer"
             >
-              <span>RUN DIAGNOSTIC ASSESSMENT</span>
+              <span>Workforce Stability Assessment</span>
               <ArrowRight className="w-4 h-4 ml-1" />
             </button>
           </div>
@@ -1085,13 +995,6 @@ export default function Home({ setActiveTab, openConsultationModal }) {
             
             {/* Left Column: Editorial Thesis & Executive Card */}
             <div className="lg:col-span-5 space-y-6 text-left">
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-slate-900" />
-                <span className="text-xs uppercase tracking-wider font-bold text-slate-900 block">
-                  Workforce Governance &amp; Assurance
-                </span>
-              </div>
-
               <h2 className="font-serif-luxury text-3xl sm:text-5xl font-light text-slate-900 leading-tight">
                 Why Moving Forward Solutions?
               </h2>
@@ -1109,26 +1012,6 @@ export default function Home({ setActiveTab, openConsultationModal }) {
                 <div className="text-xs text-slate-500 font-medium pl-2 flex items-center justify-between border-t border-slate-200 pt-2">
                   <span>— Travis &amp; Ebonee Wells</span>
                   <span className="text-[10px] font-mono text-slate-900 font-bold uppercase">Co-Founders</span>
-                </div>
-              </div>
-
-              {/* 4 Quick Assurance Pills (Monochrome black/white theme) */}
-              <div className="grid grid-cols-2 gap-2 pt-1 text-[11px] font-medium text-slate-700">
-                <div className="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
-                  <Check className="w-3.5 h-3.5 text-slate-900 shrink-0" />
-                  <span>Statutory W-2 Shield</span>
-                </div>
-                <div className="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
-                  <Check className="w-3.5 h-3.5 text-slate-900 shrink-0" />
-                  <span>Primary-Source Audited</span>
-                </div>
-                <div className="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
-                  <Check className="w-3.5 h-3.5 text-slate-900 shrink-0" />
-                  <span>24/7 On-Call Dispatch</span>
-                </div>
-                <div className="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
-                  <Check className="w-3.5 h-3.5 text-slate-900 shrink-0" />
-                  <span>AHCA &amp; OSHA Ready</span>
                 </div>
               </div>
 
@@ -1187,11 +1070,12 @@ export default function Home({ setActiveTab, openConsultationModal }) {
                           transition={{ duration: 0.2 }}
                           className="overflow-hidden px-6 pb-6 pt-0 text-sm text-slate-600 leading-relaxed space-y-2.5 border-t border-slate-200 mt-1 pt-3.5 sm:ml-12"
                         >
-                          <p>{item.content}</p>
-                          <div className="text-xs text-slate-800 font-semibold pt-1 font-mono flex items-center gap-1.5">
-                            <span className="w-1.5 h-1.5 rounded-full bg-slate-900" />
-                            <span>{item.meta}</span>
-                          </div>
+                          {item.meta && (
+                            <div className="text-xs text-slate-800 font-semibold pt-1 font-mono flex items-center gap-1.5">
+                              <span className="w-1.5 h-1.5 rounded-full bg-slate-900" />
+                              <span>{item.meta}</span>
+                            </div>
+                          )}
                         </motion.div>
                       )}
                     </AnimatePresence>
@@ -1244,27 +1128,18 @@ export default function Home({ setActiveTab, openConsultationModal }) {
                   <span className="text-[10px] font-mono tracking-wider opacity-70">DIR-ID: #MFSC-TW-01</span>
                 </div>
 
-                <div className="p-7 sm:p-9 space-y-5 flex-1 flex flex-col justify-between">
-                  <div className="h-[340px] sm:h-[400px] rounded-2xl bg-slate-900 overflow-hidden relative shadow-inner border border-slate-200/80">
-                    <img 
-                      src="/team/Brand Identity/Team Headshots/Travis Wells.PNG" 
-                      alt="Travis Wells - Founder / Owner"
-                      className="w-full h-full object-cover object-top group-hover:scale-103 transition-transform duration-700" 
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent pointer-events-none" />
-
-                    <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
-                      <span className="bg-black/85 backdrop-blur-md text-white border border-white/15 px-3 py-1.5 rounded-full text-xs uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5">
-                        <ShieldCheck className="w-3.5 h-3.5 text-zinc-300" />
-                        <span>OSHA 30 Safety Director</span>
-                      </span>
-                      <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-white/20 text-white border border-white/30 font-bold backdrop-blur-md">
-                        15+ YRS EXP
-                      </span>
-                    </div>
+                <div className="p-7 sm:p-9 space-y-6 flex-1 flex flex-col justify-between">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="bg-slate-100 text-slate-800 border border-slate-200 px-3 py-1.5 rounded-full text-xs uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5">
+                      <ShieldCheck className="w-3.5 h-3.5 text-slate-700" />
+                      <span>OSHA 30 Safety Director</span>
+                    </span>
+                    <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-slate-100 text-slate-800 border border-slate-200 font-bold">
+                      15+ YRS EXP
+                    </span>
                   </div>
 
-                  <div className="space-y-2 pt-2">
+                  <div className="space-y-3 pt-2">
                     <div className="flex items-baseline justify-between border-b border-slate-100 pb-2">
                       <div>
                         <h3 className="text-2xl font-bold tracking-tight text-slate-900 font-cinzel">
@@ -1294,27 +1169,18 @@ export default function Home({ setActiveTab, openConsultationModal }) {
                   <span className="text-[10px] font-mono tracking-wider text-black/75">DIR-ID: #MFSC-EW-02</span>
                 </div>
 
-                <div className="p-7 sm:p-9 space-y-5 flex-1 flex flex-col justify-between">
-                  <div className="h-[340px] sm:h-[400px] rounded-2xl bg-slate-900 overflow-hidden relative shadow-inner border border-slate-200/80">
-                    <img 
-                      src="/team/Brand Identity/Team Headshots/Ebonee Wells.PNG" 
-                      alt="Ebonee Wells - Co-Founder & COO"
-                      className="w-full h-full object-cover object-top group-hover:scale-103 transition-transform duration-700" 
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent pointer-events-none" />
-
-                    <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
-                      <span className="bg-black/85 backdrop-blur-md text-white border border-white/15 px-3 py-1.5 rounded-full text-xs uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5">
-                        <HeartPulse className="w-3.5 h-3.5 text-zinc-300" />
-                        <span>Registered Nurse, BSN</span>
-                      </span>
-                      <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-white/20 text-white border border-white/30 font-bold backdrop-blur-md">
-                        BOARD VERIFIED
-                      </span>
-                    </div>
+                <div className="p-7 sm:p-9 space-y-6 flex-1 flex flex-col justify-between">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="bg-lime-50 text-slate-900 border border-lime-200 px-3 py-1.5 rounded-full text-xs uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5">
+                      <HeartPulse className="w-3.5 h-3.5 text-emerald-600" />
+                      <span>Registered Nurse, BSN</span>
+                    </span>
+                    <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-lime-50 text-slate-900 border border-lime-200 font-bold">
+                      BOARD VERIFIED
+                    </span>
                   </div>
 
-                  <div className="space-y-2 pt-2">
+                  <div className="space-y-3 pt-2">
                     <div className="flex items-baseline justify-between border-b border-slate-100 pb-2">
                       <div>
                         <h3 className="text-2xl font-bold tracking-tight text-slate-900 font-cinzel">
@@ -1446,39 +1312,7 @@ export default function Home({ setActiveTab, openConsultationModal }) {
 
       </section>
 
-      {/* ──────────────────────────────────────────────────────────
-          6. AWARD WINNING STANDARDS & REGULATORY COMPLIANCE (CRISP WHITE)
-          Rolling Dial Wheel showing standards one by one
-      ────────────────────────────────────────────────────────── */}
-      <section id="standards-section" className="relative py-20 sm:py-28 px-4 sm:px-8 lg:px-14 bg-white text-slate-900 border-t border-slate-200/60 overflow-hidden bg-luxury-grid">
-        <div className="max-w-7xl mx-auto space-y-12 relative z-10">
-          
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-            
-            {/* Left Column: Rolling Dial Wheel matching reference design (Desktop/Tablet Large) */}
-            <div className="hidden lg:block lg:col-span-6">
-              <StandardsDialWheel
-                standards={AWARD_STANDARDS}
-                activeIndex={activeStandardIndex}
-                onSelectIndex={(idx) => setActiveStandardIndex(idx)}
-                isRolling={isDialRolling}
-                setIsRolling={setIsDialRolling}
-              />
-            </div>
 
-            {/* Right Column / Full width on mobile: 3D Stacked Deck of Cards */}
-            <div className="lg:col-span-6 pl-0 lg:pl-4">
-              <StandardsStackedDeck
-                standards={AWARD_STANDARDS}
-                activeIndex={activeStandardIndex}
-                onSelectIndex={(idx) => setActiveStandardIndex(idx)}
-              />
-            </div>
-
-          </div>
-
-        </div>
-      </section>
 
       {/* ──────────────────────────────────────────────────────────
           7. VERIFIED CLIENT TESTIMONIALS (PURE BLACK WITH LUXURY GRID)

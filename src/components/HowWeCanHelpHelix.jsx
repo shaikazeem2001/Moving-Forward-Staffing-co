@@ -93,24 +93,7 @@ export default function HowWeCanHelpHelix({ practiceData, selectedIndex, onSelec
         <div className="absolute inset-0 bg-[radial-gradient(#27272a_1px,transparent_1px)] [background-size:28px_28px] opacity-25" />
       </div>
 
-      <div className="max-w-7xl mx-auto space-y-16 relative z-10">
-        
-        {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between border-b border-white/10 pb-8 gap-6">
-          <div className="space-y-3 text-left">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/15 text-white text-xs font-mono font-semibold uppercase tracking-wider shadow-inner">
-              <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
-              <span>Practice Areas &amp; Deployment Matrix</span>
-            </div>
-            <h2 className="font-serif-luxury text-3xl sm:text-5xl lg:text-6xl font-light text-white tracking-tight">
-              How We Can Help.
-            </h2>
-          </div>
-          <p className="text-sm sm:text-base text-zinc-400 max-w-lg text-left sm:text-right font-normal leading-relaxed">
-            Gulf Coast specialized workforce infrastructure. Select any operational division along the central execution axis to inspect live specifications and SLA metrics.
-          </p>
-        </div>
-
+      <div className="max-w-7xl mx-auto space-y-12 relative z-10">
         {/* ── IMAGE 1 CENTRAL HELIX & FLANKING NODES SHOWCASE (BLACK & WHITE THEME) ── */}
         <div className="relative py-6 sm:py-10">
           
@@ -450,9 +433,6 @@ export default function HowWeCanHelpHelix({ practiceData, selectedIndex, onSelec
                   </g>
 
                 </svg>
-
-                {/* Ground reflection */}
-                <div className="absolute -bottom-4 w-32 h-6 bg-gradient-to-r from-transparent via-white/25 to-transparent rounded-full blur-md" />
               </motion.div>
 
               {/* Central Badge below Spire */}
