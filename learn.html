@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Backend Learning Progress</title>
+<style>
+  :root{--bg:#f7f7f5;--card:#fff;--text:#1d1d1f;--muted:#6b6b72;--line:#e3e3e0;--code:#f1f1ee;
+        --done:#2f9e6b;--learn:#e0a526;--todo:#c9c9cf;--accent:#3b6fd4}
+  @media (prefers-color-scheme:dark){:root{--bg:#141417;--card:#1d1d22;--text:#ececf0;--muted:#9a9aa5;--line:#2e2e36;--code:#101013;
+        --done:#47c08a;--learn:#f0b94a;--todo:#4a4a55;--accent:#7aa2f7}}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,sans-serif}
+  main{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+  h1{font-size:1.6rem;margin:0 0 4px} h2{font-size:1.15rem;margin:36px 0 12px} h3{font-size:.95rem;margin:0 0 6px}
+  .sub{color:var(--muted);margin:0 0 20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+  .top{display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:center}
+  @media(max-width:640px){.top{grid-template-columns:1fr}}
+  .legend{list-style:none;margin:0;padding:0} .legend li{display:flex;align-items:center;gap:8px;margin:6px 0}
+  .dot{width:12px;height:12px;border-radius:3px;display:inline-block}
+  .bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:10px 0 4px}
+  .bar>i{display:block;height:100%;background:var(--done)}
+  .phase{margin-bottom:10px} .phase summary{cursor:pointer;font-weight:600;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .phase .pct{margin-left:auto;font-weight:400;color:var(--muted);font-size:.85rem}
+  .phase .tag{font-size:.7rem;border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:0 8px}
+  ul.topics{list-style:none;padding:0;margin:10px 0 0} ul.topics li{display:flex;align-items:center;gap:10px;padding:5px 0;border-top:1px solid var(--line)}
+  .chip{margin-left:auto;font-size:.75rem;border-radius:999px;padding:2px 10px;border:1px solid var(--line);background:none;color:var(--text);cursor:pointer}
+  .chip.comfortable{background:var(--done);color:#fff;border-color:var(--done)} .chip.learning{background:var(--learn);color:#222;border-color:var(--learn)}
+  ul.bul{margin:6px 0 0;padding-left:20px} ul.bul li{margin:3px 0} ul.bul small{color:var(--muted)}
+  .snips{display:grid;gap:14px} pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;margin:8px 0 0;font:13px/1.5 ui-monospace,Menlo,monospace}
+  .file{font:12px ui-monospace,Menlo,monospace;color:var(--muted)}
+  .note{color:var(--muted);font-size:.85rem} code.k{background:var(--code);padding:1px 5px;border-radius:4px}
+  .log li{margin:3px 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>My Backend Learning Progress</h1>
+  <p class="sub">Click a status chip to cycle <b>Not started → Learning → Comfortable</b>. Your clicks are saved in this browser; Claude also updates the data block at the bottom of this file after each change.</p>
+
+  <!-- 1. PIE CHART -->
+  <div class="card top">
+    <svg id="pie" viewBox="0 0 200 200" width="240" height="240" role="img" aria-label="Topic comfort pie chart"></svg>
+    <div>
+      <h3>How many topics am I comfortable with?</h3>
+      <div id="headline" style="font-size:1.4rem;font-weight:700"></div>
+      <div class="bar"><i id="barfill"></i></div>
+      <ul class="legend" id="legend"></ul>
+    </div>
+  </div>
+
+  <!-- 2. BULLETS: WHAT I BUILT -->
+  <h2>What I've built so far (backend, in short)</h2>
+  <div class="card">
+    <h3>Auth system</h3>
+    <ul class="bul">
+      <li><b>JWT</b> – <code class="k">jwt.sign</code> creates tokens, <code class="k">jwt.verify</code> checks them <small>(access 15m, refresh 7d)</small></li>
+      <li><b>bcrypt</b> – hash passwords on register, <code class="k">compare</code> on login</li>
+      <li><b>Refresh-token rotation</b> – new refresh token every use, stored on the user doc, wiped on logout</li>
+      <li><b>Auth middleware</b> – reads <code class="k">Bearer</code> token, loads user from DB, sets <code class="k">req.user</code></li>
+      <li><b>Roles</b> – <code class="k">manager</code> / <code class="k">user</code> enum in the Mongoose schema; role read from DB, never from the token</li>
+      <li><b>RBAC middleware</b> – <code class="k">requireRole("manager")</code></li>
+      <li><b>Ownership check</b> – <code class="k">requireSelfOr("manager")</code> stops IDOR/BOLA</li>
+      <li><b>Mongoose</b> – schema, <code class="k">unique</code>, <code class="k">select:false</code> on password/refreshToken, timestamps</li>
+      <li><b>Express</b> – routes → controllers, CORS, <code class="k">express.json()</code>, dotenv, fail-fast env check</li>
+      <li><b>Testing</b> – <code class="k">node:test</code> unit tests (stubbed DB) + HTTP integration tests (temp MongoDB)</li>
+    </ul>
+  </div>
+
+  <!-- 3. PHASES -->
+  <h2>Roadmap (from my architecture plan)</h2>
+  <div id="phases"></div>
+
+  <!-- 4. SNIPPETS -->
+  <h2>Small snippets – how the backend actually works</h2>
+  <div class="snips" id="snips"></div>
+
+  <h2>Change log</h2>
+  <div class="card"><ul class="log" id="log"></ul></div>
+</main>
+
+<!-- ============ DATA: Claude edits this block to update progress ============ -->
+<script id="data" type="application/json">
+{
+  "phases": [
+    { "name": "Phase 1 — Authorization and security", "current": true, "est": "1–2 weeks", "topics": [
+      { "t": "Manager and employee roles", "s": "learning" },
+      { "t": "RBAC middleware", "s": "learning" },
+      { "t": "Ownership-based authorization", "s": "learning" },
+      { "t": "Protected API routes", "s": "learning" },
+      { "t": "Prevent IDOR/BOLA vulnerabilities", "s": "learning" }
+    ]},
+    { "name": "Phase 2 — MongoDB engineering", "est": "1–2 weeks", "topics": [
+      { "t": "User and Client relationships", "s": "todo" },
+      { "t": "Schema validation", "s": "todo" },
+      { "t": "Compound and single-field indexes", "s": "todo" },
+      { "t": "Pagination and filtering", "s": "todo" },
+      { "t": "Search and aggregation", "s": "todo" },
+      { "t": "Query performance analysis", "s": "todo" }
+    ]},
+    { "name": "Phase 3 — Backend architecture", "est": "1–2 weeks", "topics": [
+      { "t": "Routes, controllers, services, models", "s": "todo" },
+      { "t": "Centralized error handling", "s": "learning" },
+      { "t": "Input validation", "s": "learning" },
+      { "t": "Consistent API responses", "s": "learning" },
+      { "t": "Logging", "s": "todo" }
+    ]},
+    { "name": "Phase 4 — Complete application", "est": "2–3 weeks", "topics": [
+      { "t": "Employee management", "s": "learning" },
+      { "t": "Client creation and assignment", "s": "learning" },
+      { "t": "Task creation and updates", "s": "learning" },
+      { "t": "Manager and employee dashboards", "s": "learning" },
+      { "t": "Search, filters and pagination in React", "s": "learning" }
+    ]},
+    { "name": "Phase 5 — Redis and Docker", "est": "1–2 weeks", "topics": [
+      { "t": "Redis caching", "s": "todo" },
+      { "t": "Cache invalidation", "s": "todo" },
+      { "t": "Rate limiting", "s": "todo" },
+      { "t": "Dockerfiles", "s": "todo" },
+      { "t": "Docker Compose", "s": "todo" },
+      { "t": "Environment configuration", "s": "todo" }
+    ]},
+    { "name": "Phase 6 — Automated testing", "est": "1–2 weeks", "topics": [
+      { "t": "Jest unit tests", "s": "todo" },
+      { "t": "Supertest API integration tests", "s": "todo" },
+      { "t": "Authentication and authorization tests", "s": "learning" },
+      { "t": "Playwright end-to-end tests", "s": "todo" },
+      { "t": "Negative and security test cases", "s": "learning" }
+    ]},
+    { "name": "Phase 7 — AWS deployment and CDN", "est": "1–2 weeks", "topics": [
+      { "t": "Deploy backend", "s": "todo" },
+      { "t": "MongoDB Atlas / managed setup", "s": "todo" },
+      { "t": "Redis managed or containerized", "s": "todo" },
+      { "t": "Configure AWS infrastructure", "s": "todo" },
+      { "t": "CloudFront CDN for frontend assets", "s": "todo" },
+      { "t": "HTTPS, domain and environment security", "s": "todo" },
+      { "t": "Monitoring and logs", "s": "todo" }
+    ]},
+    { "name": "Phase 8 — Interview readiness", "est": "", "topics": [
+      { "t": "Architecture diagram", "s": "todo" },
+      { "t": "API documentation with Swagger", "s": "todo" },
+      { "t": "Database design explanation", "s": "todo" },
+      { "t": "Security decisions", "s": "todo" },
+      { "t": "Performance measurements", "s": "todo" },
+      { "t": "Testing strategy", "s": "todo" },
+      { "t": "Trade-offs and system design discussion", "s": "todo" }
+    ]}
+  ],
+  "snippets": [
+    { "title": "jwt.sign — create a token", "file": "controllers/user.controllers.js", "code": "const token = jwt.sign(\n  { userId: user._id },            // payload (don't put secrets/role here)\n  process.env.ACCESS_TOKEN_SECRET, // only the server knows this\n  { expiresIn: \"15m\" }\n);" },
+    { "title": "jwt.verify — trust a token", "file": "middleware/auth.middleware.js", "code": "const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);\n// throws TokenExpiredError / JsonWebTokenError if bad\n// decoded -> { userId, iat, exp }" },
+    { "title": "jwt.decode — read WITHOUT verifying", "file": "(for learning only)", "code": "const payload = jwt.decode(token);\n// Just base64-decodes the payload. Anyone can forge this!\n// Never use it for authentication — use jwt.verify." },
+    { "title": "bcrypt — hash and compare", "file": "controllers/user.controllers.js", "code": "const hash = await bcrypt.hash(password, 12);        // register (12 = cost)\nconst ok   = await bcrypt.compare(password, user.password); // login\n// hashes are one-way: you can't get the password back" },
+    { "title": "Auth middleware — who are you?", "file": "middleware/auth.middleware.js", "code": "const header = req.headers.authorization;           // \"Bearer <token>\"\nif (!header?.startsWith(\"Bearer \")) return res.status(401).json({ message: \"Access token required\" });\nconst decoded = jwt.verify(header.split(\" \")[1], process.env.ACCESS_TOKEN_SECRET);\nconst user = await User.findById(decoded.userId).select(\"_id role\"); // role from DB\nif (!user) return res.status(401).json({ message: \"User not found\" });\nreq.user = { userId: user._id, role: user.role };\nnext();" },
+    { "title": "RBAC — what may you do?", "file": "middleware/role.middleware.js", "code": "const requireRole = (...roles) => (req, res, next) =>\n  roles.includes(req.user?.role) ? next()\n  : res.status(403).json({ message: \"Forbidden\" });\n\n// router.delete(\"/:id\", authMiddleware, requireRole(\"manager\"), deleteUser);" },
+    { "title": "Ownership — is it YOUR data? (IDOR/BOLA fix)", "file": "middleware/role.middleware.js", "code": "const requireSelfOr = (...roles) => (req, res, next) =>\n  String(req.user.userId) === req.params.id || roles.includes(req.user.role)\n    ? next() : res.status(403).json({ message: \"Forbidden\" });\n\n// Without this, any logged-in user can GET/PUT /users/<someone else's id>" },
+    { "title": "401 vs 403", "file": "concept", "code": "401 Unauthorized = \"I don't know who you are\" (no/bad/expired token)\n403 Forbidden    = \"I know who you are, you're not allowed\" (wrong role / not owner)" },
+    { "title": "Refresh-token rotation", "file": "controllers/user.controllers.js", "code": "const decoded = jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET);\nconst user = await User.findById(decoded.userId).select(\"+refreshToken\");\nif (!user || user.refreshToken !== refreshToken) return res.status(403)...; // stolen/old token\nuser.refreshToken = generateRefreshToken(user);   // new one every use\nawait user.save();" },
+    { "title": "Mongoose — role enum + hidden fields", "file": "models/user.models.js", "code": "role: { type: String, enum: [\"manager\", \"user\"], default: \"user\" },\npassword: { type: String, required: true, select: false }, // not returned by default\n// need it? User.findOne({ email }).select(\"+password\")" },
+    { "title": "Never trust req.body for role", "file": "controllers/user.controllers.js", "code": "const { username, email, password } = req.body;  // role is NOT read here\nUser.create({ username, email, password: hashed }); // role defaults to \"user\"\n// otherwise anyone could register as { role: \"manager\" } (mass assignment)" },
+    { "title": "Wiring a protected route", "file": "routes/user.routes.js", "code": "router.get(\"/\",    authMiddleware, requireRole(\"manager\"),   getUsers);\nrouter.get(\"/:id\", authMiddleware, requireSelfOr(\"manager\"), getUserById);\n//             1) who are you   2) are you allowed        3) do the work" },
+    { "title": "Seeding the first owner (bootstrap)", "file": "scripts/seedOwner.js", "code": "// The API can't create the first owner (creating users needs an owner),\n// so a one-time script does it, with a hashed password:\nconst existing = await User.findOne({ role: \"owner\" });\nif (!existing) await User.create({\n  username, email,\n  password: await bcrypt.hash(OWNER_PASSWORD, 12),\n  role: \"owner\", status: \"active\"\n});\n// Run: OWNER_USERNAME=.. OWNER_EMAIL=.. OWNER_PASSWORD='..' node scripts/seedOwner.js" },
+    { "title": "Deactivation = instant revocation (no blacklist needed)", "file": "middleware/auth.middleware.js", "code": "// The middleware reads the user from the DB on EVERY request,\n// so flipping status to \"inactive\" kills the 15-minute access token at once.\nconst user = await User.findById(decoded.userId).select(\"_id role status\");\nif (user.status !== \"active\") return res.status(403).json({ message: \"Account is inactive\" });\n// login + refresh check status too, and refresh clears the stored refresh token" },
+    { "title": "Who may create which role", "file": "controllers/user.controllers.js", "code": "const allowed = req.user.role === \"owner\" ? [\"manager\", \"employee\"] : [\"employee\"];\nif (!allowed.includes(role)) return res.status(403).json({ message: `You cannot create a ${role}` });\n// managers: managerId is forced to req.user.userId (not taken from the body)\n// nobody can create an owner through the API" },
+    { "title": "Validate input with zod (blocks NoSQL injection)", "file": "validators/user.validators.js", "code": "const email = z.string().max(254).trim().toLowerCase().pipe(z.email());\nconst login = z.object({ email, password: z.string().min(1).max(72) });\n// {\"email\": {\"$gt\": \"\"}} is an object, not a string -> 400 before it reaches MongoDB\nconst updateUser = z.strictObject({ username: ..., email: ..., password: ... });\n// strictObject: unknown fields like role are rejected (mass assignment)" },
+    { "title": "One error shape + central error handler", "file": "middleware/error.middleware.js", "code": "// every error -> { success:false, message, code }\nconst errorHandler = (err, req, res, next) => {\n  if (err.type === \"entity.parse.failed\") return fail(res, 400, \"Request body is not valid JSON\", \"INVALID_JSON\");\n  if (err.code === 11000) return fail(res, 409, \"Username or email already exists\");\n  console.error(err);                         // details stay in the server log\n  return fail(res, 500, \"Internal server error\"); // never a stack trace to the client\n};" },
+    { "title": "Deactivate, never delete (with an audit trail)", "file": "controllers/userAdmin.controllers.js", "code": "if (status === \"inactive\" && target.role === \"owner\") {\n  const others = await User.countDocuments({ role: \"owner\", status: \"active\", _id: { $ne: target._id } });\n  if (others === 0) return fail(res, 409, \"Cannot deactivate the last active owner\", \"LAST_OWNER\");\n}\ntarget.status = status;\nif (status === \"inactive\") target.refreshToken = null; // kill the session now\nawait target.save();\nawait recordAudit({ actor, action: \"user.deactivate\", targetId, before, after }); // who, what, before/after" },
+    { "title": "Optimistic UI update with rollback", "file": "client/src/features/directory/WorkspaceContext.jsx", "code": "async editTask(id, patch, note) {\n  const prev = tasks.find((t) => t._id === id);\n  patchTaskLocal(id, patch);                 // 1. update the screen immediately\n  try { await api.updateTask(id, patch); }   // 2. tell the server\n  catch (e) { patchTaskLocal(id, prev); throw e; } // 3. undo if it failed\n}" },
+    { "title": "UI permissions vs real permissions", "file": "client/src/lib/permissions.js", "code": "// The UI only HIDES things for roles that can't use them...\nexport const navFor = (role) => NAV_ITEMS.filter((i) => i.roles.includes(role));\n// ...the backend is what actually refuses: requireRole(\"owner\") on the route.\n// Hiding a button is never security; a user can call the API directly." },
+    { "title": "Entrance animation that does not block hover", "file": "client/src/styles/globals.css", "code": "/* backwards = apply the first keyframe during the delay, then let go. */\n/* 'both' would hold the last keyframe forever and override :hover transforms. */\n.reveal { animation: rise var(--duration-slow) var(--ease-out) backwards; }\n@media (prefers-reduced-motion: reduce) {\n  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }\n}" },
+    { "title": "Draw-on (pen writing) animation for an SVG path", "file": "client/src/components/brand/Logo.jsx", "code": "<path d={D} pathLength=\"1\" style={{ strokeDasharray: 1, strokeDashoffset: 1 }} />\n// pathLength=1 normalizes the length: dashoffset 1 = nothing drawn, 0 = fully drawn\nconst e = easeInOutCubic(t);\npath.style.strokeDashoffset = String(1 - e);\nconst pt = path.getPointAtLength(e * path.getTotalLength()); // where the pen tip is -> move the nib there" },
+    { "title": "Testing a route with real HTTP", "file": "test/rbac.test.js", "code": "const r = await fetch(base + \"/api/users\", {\n  headers: { Authorization: `Bearer ${aliceToken}` }\n});\nassert.strictEqual(r.status, 403); // normal user can't list users" }
+  ],
+  "log": [
+    "Fixed broken import in routes/user.routes.js (middleware path).",
+    "Added role.middleware.js (requireRole, requireSelfOr) and applied it to user routes.",
+    "Added 11 middleware unit tests + 9 RBAC/IDOR integration tests — 20/20 passing.",
+    "Created learn.html. Phase 1 topics = Learning (built, not yet marked Comfortable by you).",
+    "Task 1: roles are now owner / manager / employee, plus status (active/inactive) and managerId on the User model; migration script added.",
+    "Task 2: scripts/seedOwner.js creates the first owner (hashed password, safe to run twice). Tested on a throwaway DB.",
+    "Your real account is now the owner; the broken manual 'azeem' document was removed.",
+    "Task 3: deactivated accounts are blocked at login, refresh and on every request (middleware). New POST /api/users lets owner/manager create employees (owner may also create managers; nobody creates an owner). 28/28 tests passing."
+    ,"Security audit (no code changed): found login operator-injection, last-owner deletion, no rate limit, logout not revoking, and a missing error handler. Roadmap re-ordered: input validation + error handler come next."
+    ,"Task 4: zod validators, central error handler ({success,message,code}), app.js split from index.js, 10kb body limit, case-insensitive usernames. Login operator-injection fixed. 42 tests passing.",
+    "Frontend Phase 1: design tokens (client/src/styles/tokens.css) and client/docs/design-system.md. Contrast verified by script.",
+    "Frontend Phase 2: 13 UI primitives (Button, Input, Select, Badge, Avatar, Card, Tabs, Dialog, Menu, Popover, Tooltip, Skeleton) + /dev/components preview. Browser-tested with axe and keyboard checks.",
+    "Frontend Phases 3+7: app shell (collapsible folder sidebar, search topbar), role dashboards, People/Person pages with deactivate/promote/assign-manager, clients with tabs, Kanban + list tasks, audit log page.",
+    "Backend: PATCH status/role/manager (owner only), GET /users/team, GET /audit-logs, audit trail, last-owner protection; hard DELETE removed. 51 backend tests; 38 browser checks.",
+    "Visual refresh: cream/pastel/ink theme, pill buttons, floating glass sidebar and topbar, hover lift + press scale + sliding underlines, staggered page-load reveal, count-up KPIs, full reduced-motion support. All 38 browser checks and the accessibility audit still pass.",
+    "Logo: traced the supplied image into one SVG stroke, rendered as a layered gold pipe with no background tile, larger; struck on by a comet-tail head on load/hover, metallic sheen every 5s, spark every 2s; favicon updated.",
+    "Public registration closed: /register route and the Sign-up page were removed. Accounts are created via POST /api/users by an owner/manager."
+  ]
+}
+</script>
+
+<script>
+const data = JSON.parse(document.getElementById("data").textContent);
+const ORDER = ["todo","learning","comfortable"];
+const LABEL = {todo:"Not started", learning:"Learning", comfortable:"Comfortable"};
+const COLOR = {comfortable:"var(--done)", learning:"var(--learn)", todo:"var(--todo)"};
+let saved = {}; try { saved = JSON.parse(localStorage.getItem("learn-status")||"{}"); } catch(e){}
+const key = (p,t)=>p+"|"+t;
+const status = (p,t)=> saved[key(p.name,t.t)] || t.s;
+
+function counts(){
+  const c={todo:0,learning:0,comfortable:0};
+  data.phases.forEach(p=>p.topics.forEach(t=>c[status(p,t)]++));
+  return c;
+}
+function renderPie(){
+  const c=counts(), total=c.todo+c.learning+c.comfortable;
+  const svg=document.getElementById("pie"); svg.innerHTML="";
+  let a=-Math.PI/2; const R=90, cx=100, cy=100;
+  ["comfortable","learning","todo"].forEach(k=>{
+    if(!c[k]) return;
+    const f=c[k]/total, b=a+f*2*Math.PI;
+    const el = f>=0.9999
+      ? `<circle cx="${cx}" cy="${cy}" r="${R}" fill="${COLOR[k]}"/>`
+      : `<path d="M${cx} ${cy} L${cx+R*Math.cos(a)} ${cy+R*Math.sin(a)} A${R} ${R} 0 ${f>.5?1:0} 1 ${cx+R*Math.cos(b)} ${cy+R*Math.sin(b)}Z" fill="${COLOR[k]}" stroke="var(--card)" stroke-width="2"/>`;
+    svg.insertAdjacentHTML("beforeend",el); a=b;
+  });
+  svg.insertAdjacentHTML("beforeend",`<circle cx="100" cy="100" r="48" fill="var(--card)"/><text x="100" y="106" text-anchor="middle" font-size="26" font-weight="700" fill="var(--text)">${Math.round(c.comfortable/total*100)}%</text>`);
+  document.getElementById("headline").textContent=`${c.comfortable} of ${total} topics comfortable`;
+  document.getElementById("barfill").style.width=(c.comfortable/total*100)+"%";
+  document.getElementById("legend").innerHTML=["comfortable","learning","todo"].map(k=>`<li><span class="dot" style="background:${COLOR[k]}"></span>${LABEL[k]} — <b>${c[k]}</b> (${Math.round(c[k]/total*100)}%)</li>`).join("");
+}
+function renderPhases(){
+  document.getElementById("phases").innerHTML=data.phases.map((p,pi)=>{
+    const done=p.topics.filter(t=>status(p,t)==="comfortable").length;
+    return `<details class="card phase" ${p.current?"open":""}><summary>${p.name}${p.current?' <span class="tag">current</span>':""}<span class="pct">${done}/${p.topics.length} comfortable${p.est?" · "+p.est:""}</span></summary>
+    <ul class="topics">${p.topics.map((t,ti)=>`<li>${t.t}<button class="chip ${status(p,t)}" data-p="${pi}" data-t="${ti}">${LABEL[status(p,t)]}</button></li>`).join("")}</ul></details>`;
+  }).join("");
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest(".chip"); if(!b) return;
+  const p=data.phases[b.dataset.p], t=p.topics[b.dataset.t];
+  saved[key(p.name,t.t)] = ORDER[(ORDER.indexOf(status(p,t))+1)%3];
+  try{localStorage.setItem("learn-status",JSON.stringify(saved));}catch(e){}
+  renderPie(); renderPhases();
+});
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+document.getElementById("snips").innerHTML=data.snippets.map(s=>`<div class="card"><h3>${esc(s.title)}</h3><div class="file">${esc(s.file)}</div><pre><code>${esc(s.code)}</code></pre></div>`).join("");
+document.getElementById("log").innerHTML=data.log.map(l=>`<li>${esc(l)}</li>`).join("");
+renderPie(); renderPhases();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+.row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-1) 0; }
+.title { flex: 1; min-width: 0; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; font-weight: var(--weight-medium); color: var(--color-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: var(--radius-sm); }
+.title:hover { color: var(--color-text-link); }
+.client { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-xs); color: var(--color-text-secondary); }
+.dot { width: 8px; height: 8px; border-radius: var(--radius-full); }
+.due { font-size: var(--text-xs); color: var(--color-text-secondary); min-width: 52px; text-align: right; }
+.overdue { font-size: var(--text-xs); color: var(--color-danger-ink); font-weight: var(--weight-medium); min-width: 52px; text-align: right; }
+@media (max-width: 640px) { .client { display: none; } }

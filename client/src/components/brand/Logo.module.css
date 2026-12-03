@@ -1,0 +1,44 @@
+/* No tile: just the mark. Hover grows it slightly. */
+.logo {
+  display: inline-flex; flex-shrink: 0; width: var(--size); height: var(--size);
+  transition: transform var(--duration-base) var(--ease-out), filter var(--duration-base) var(--ease-out);
+}
+.logo:hover { transform: scale(1.07); filter: drop-shadow(0 6px 10px rgb(122 74 14 / 0.35)); }
+.logo svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* pathLength="1": a dash of 1 covers the whole stroke (followed by a gap of 2), so offset 1 = nothing drawn, 0 = fully drawn.
+   Dash properties are inherited, so setting them on the group controls every layer at once. */
+.pipe { stroke-dasharray: 1 2; stroke-dashoffset: 1; } /* gap of 2 so no round-cap dot is left at the end when "undrawn" */
+
+/* Idle sheen: a diagonal band of light slides across the gold once every 5s */
+.sheen { opacity: 0; transform: translateX(-90px) skewX(-18deg); animation: sheen 5s cubic-bezier(0.45, 0, 0.2, 1) 2.6s infinite; mix-blend-mode: soft-light; }
+@keyframes sheen {
+  0%   { opacity: 0; transform: translateX(-90px) skewX(-18deg); }
+  4%   { opacity: 1; }
+  27%  { opacity: 1; transform: translateX(380px) skewX(-18deg); }
+  30%  { opacity: 0; transform: translateX(380px) skewX(-18deg); }
+  100% { opacity: 0; transform: translateX(380px) skewX(-18deg); }
+}
+
+/* Spark at the stroke end, blinks every 2s */
+.spark { opacity: 0; }
+.spark path { fill: var(--gold-100); stroke: var(--gold-700); stroke-width: 1.4; transform-box: fill-box; transform-origin: center; animation: spark 2s ease-in-out 1.8s infinite; opacity: 0; filter: drop-shadow(0 0 4px rgb(255 214 110 / 0.95)); }
+@keyframes spark {
+  0%, 60%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+  76% { opacity: 1; transform: scale(1.1) rotate(45deg); }
+  90% { opacity: 0; transform: scale(0.5) rotate(90deg); }
+}
+.spark { opacity: 1; }
+
+/* Comet tail + head while the stroke is being struck */
+.tail { opacity: 0; stroke-dasharray: 0 3; pointer-events: none; }
+.head { fill: #fff3c0; stroke: var(--gold-700); stroke-width: 2; opacity: 0; filter: drop-shadow(0 0 5px rgb(255 200 80 / 1)) drop-shadow(0 0 12px rgb(223 174 69 / 0.9)); pointer-events: none; }
+
+/* Idle effects pause while writing */
+.logo[data-writing="true"] .sheen, .logo[data-writing="true"] .spark path { animation: none; opacity: 0; }
+
+/* Reduced motion: drawn, no movement */
+@media (prefers-reduced-motion: reduce) {
+  .sheen, .spark, .tail, .head { display: none; }
+  .pipe { stroke-dashoffset: 0; }
+}

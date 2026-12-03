@@ -1,0 +1,5 @@
+.header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-8); animation: rise var(--duration-slow) var(--ease-out) backwards; }
+.text { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.title { font-size: var(--text-2xl); line-height: var(--leading-2xl); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-display); }
+.description { margin-top: var(--space-1); color: var(--color-text-secondary); font-size: var(--text-base); }
+.actions { display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center; }

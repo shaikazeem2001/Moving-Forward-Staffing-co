@@ -1,0 +1,52 @@
+/* Minimal reset + app-wide defaults + shared motion. Everything visual comes from tokens.css. */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh;
+  background: var(--bg-gradient) fixed, var(--color-bg-app); color: var(--color-text);
+  font-family: var(--font-sans); font-size: var(--text-base); line-height: var(--leading-base);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: light;
+}
+h1, h2, h3, h4, p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+img { max-width: 100%; }
+:focus-visible { outline: var(--focus-width) solid var(--focus-color); outline-offset: var(--focus-offset); }
+
+/* Text links: an underline that slides in on hover (classless anchors only; nav links style themselves) */
+a:not([class]) {
+  color: var(--color-text-link); text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size var(--duration-base) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+a:not([class]):hover { background-size: 100% 1px; }
+
+/* ---- Motion helpers ---- */
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+/* Staggered page-load reveal: <div className="reveal" style={{ "--i": 2 }}> */
+.reveal { animation: rise var(--duration-slow) var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * var(--stagger)); }
+/* Whole page area fades in on every route change (the element is keyed by pathname) */
+.page-enter { animation: fade var(--duration-base) var(--ease-out) backwards; }
+/* Children of a .reveal-children container rise in one after another */
+.reveal-children > * { animation: rise var(--duration-slow) var(--ease-out) backwards; }
+.reveal-children > :nth-child(1) { animation-delay: calc(0 * var(--stagger)); }
+.reveal-children > :nth-child(2) { animation-delay: calc(1 * var(--stagger)); }
+.reveal-children > :nth-child(3) { animation-delay: calc(2 * var(--stagger)); }
+.reveal-children > :nth-child(4) { animation-delay: calc(3 * var(--stagger)); }
+.reveal-children > :nth-child(5) { animation-delay: calc(4 * var(--stagger)); }
+.reveal-children > :nth-child(n+6) { animation-delay: calc(5 * var(--stagger)); }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip-link { position: absolute; left: var(--space-2); top: -48px; z-index: var(--z-toast); padding: var(--space-2) var(--space-3); background: var(--color-bg); border-radius: var(--radius-pill); border: 1px solid var(--color-border-strong); }
+.skip-link:focus { top: var(--space-2); }
+
+/* Reduced motion: no movement, just instant state changes (Apple HIG / WCAG 2.3.3) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+/* Reduced transparency: glass becomes solid */
+@media (prefers-reduced-transparency: reduce) {
+  :root { --color-bg-glass: #ffffff; }
+}

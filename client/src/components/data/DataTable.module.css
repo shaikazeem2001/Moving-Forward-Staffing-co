@@ -1,0 +1,18 @@
+.wrap { background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); animation: rise var(--duration-slow) var(--ease-out) backwards; }
+.toolbar { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-end; padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--color-border); }
+.search { flex: 1 1 220px; max-width: 340px; }
+.search > div > div { border-radius: var(--radius-pill); padding: 0 var(--space-4); }
+.scroll { overflow-x: auto; border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+.table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); line-height: var(--leading-sm); }
+.table th { text-align: left; padding: var(--space-3) var(--space-5); background: var(--color-bg-subtle); color: var(--color-text-secondary); font-weight: var(--weight-medium); white-space: nowrap; }
+.table td { padding: var(--space-4) var(--space-5); border-top: 1px solid var(--color-border); vertical-align: middle; }
+.table tbody tr { transition: background-color var(--duration-fast) var(--ease-out); }
+.table tbody tr:hover { background: var(--color-bg-subtle); }
+.sortBtn { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0; border: 0; background: none; cursor: pointer; font-weight: var(--weight-medium); color: inherit; border-radius: var(--radius-sm); transition: color var(--duration-fast) var(--ease-out); }
+.sortBtn:hover { color: var(--color-text); }
+/* first-column link: underline slides in on hover */
+.rowLink { padding: 0; border: 0; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; cursor: pointer; text-align: left; color: inherit; border-radius: var(--radius-sm); transition: background-size var(--duration-base) var(--ease-out); }
+.rowLink:hover { background-size: 100% 1px; }
+.error { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-4); color: var(--color-danger-ink); background: var(--color-danger-subtle); border-radius: var(--radius-lg); }
+.pager { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); padding: var(--space-3) var(--space-5); border-top: 1px solid var(--color-border); }
+.count { margin-right: var(--space-2); font-size: var(--text-sm); color: var(--color-text-secondary); }

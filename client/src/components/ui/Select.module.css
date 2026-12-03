@@ -1,0 +1,18 @@
+.control {
+  position: relative; display: flex; align-items: center; height: var(--control-height-md);
+  background: var(--color-bg); border: 1px solid var(--color-border-control); border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+.control:hover { border-color: var(--color-text-secondary); }
+.control:focus-within { outline: var(--focus-width) solid var(--focus-color); border-color: var(--focus-color); }
+.invalid, .invalid:hover { border-color: var(--color-danger); }
+.invalid:focus-within { outline-color: var(--color-danger); }
+.disabled, .disabled:hover { background: var(--color-bg-subtle); border-color: var(--color-border); cursor: not-allowed; }
+.select {
+  appearance: none; width: 100%; height: 100%; padding: 0 var(--space-8) 0 var(--space-3);
+  border: 0; outline: 0; background: transparent; cursor: pointer;
+  font-family: var(--font-sans); font-size: var(--text-base); color: var(--color-text);
+}
+.select:disabled { color: var(--color-text-disabled); cursor: not-allowed; }
+.chevron { position: absolute; right: var(--space-3); pointer-events: none; }
