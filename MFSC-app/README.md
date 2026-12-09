@@ -32,23 +32,22 @@ Vite proxies `/api` to the backend, so no client config is needed in development
 
 ## What the backend does
 
-The assessment's questions and scoring live on the server (`backend/src/data` and
-`backend/src/services`), so the logic is in one place and not exposed in the browser bundle.
+The backend is intentionally small (no database; GoHighLevel handles the data). The assessment runs
+entirely in the browser (`client/src/features/assessment`).
 
 | Method | Route | Purpose |
 |---|---|---|
 | GET | `/api/health` | Health check |
-| GET | `/api/assessment/questions` | The assessment questions |
-| POST | `/api/assessment/score` | Takes `{ answers }`, returns the diagnosis, the recommended solution and the GoHighLevel results-form URL (with scores as query parameters) |
 
 ## Deploying
 
 - **Client:** deploy `client/` (build `npm run build`, output `dist`). `client/vercel.json` rewrites all
   routes to `index.html` for client-side routing. Set `VITE_API_URL` to the deployed backend URL.
 - **Backend:** deploy `backend/` to any Node 20.6+ host (Render, Railway, Fly, a VPS). Set `CLIENT_ORIGIN`
-  to the website's URL(s) (CORS) and optionally `GHL_GATE_FORM_URL`.
+  to the website's URL(s) (CORS).
 
 ## GoHighLevel forms
 
 Form IDs are in `client/src/config/site.js` (newsletter) and the page files (contact form on About).
-The assessment results form URL is set by `GHL_GATE_FORM_URL` in `backend/.env`.
+The assessment results form ID is `assessmentGateFormId` in `client/src/config/site.js`. It receives these
+URL params (set matching hidden-field Query Keys in GHL): `recommended_solution`, `priorities`, `answer_1`, `answer_2`, `answer_3`.

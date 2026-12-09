@@ -1,10 +1,9 @@
 import { ArrowIcon } from '../../../components/common/Icons.jsx';
 
 const AREAS = [
-  ['People', 'Hiring & workforce needs'],
-  ['HR', 'People management'],
-  ['Operations', 'Systems & accountability'],
-  ['Growth', 'Business development'],
+  ['People', 'Direct Placement & Employer Membership'],
+  ['Operations', 'Operations Partner'],
+  ['Growth', 'Business Development Partner'],
 ];
 
 export default function AssessmentIntro({ onStart }) {
@@ -12,10 +11,9 @@ export default function AssessmentIntro({ onStart }) {
     <div className="a-intro">
       <img src="/images/coworking.jpg" alt="A team working at shared tables, seen from above" />
       <div className="a-intro-text">
-        <h2 className="a-h2">Four areas. One clear diagnosis.</h2>
+        <h2 className="a-h2">Three questions. One clear solution.</h2>
         <p className="a-muted">
-          Answer three quick questions about your business, then rate 20 statements. You’ll get a ranked
-          diagnosis and the MFSC solution matched to your biggest challenge.
+          Answer three quick questions to identify your biggest business challenge and get the MFSC solution matched to it.
         </p>
         <div className="a-areas">
           {AREAS.map(([name, text]) => (

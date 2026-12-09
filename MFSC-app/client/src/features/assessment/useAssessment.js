@@ -1,17 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { SECTIONS } from './questions.js';
+import { QUESTIONS } from './questions.js';
 import { scoreAssessment } from './scoring.js';
 
 export const STEP = { INTRO: 0, QUESTIONS: 1, GATE: 2, RESULTS: 3 };
 const AUTO_ADVANCE_MS = 320;
 
-// Flat list of every question plus where each section starts (for the progress bar).
-const questions = [];
-const starts = [];
-SECTIONS.forEach((sec, si) => {
-  starts[si] = questions.length;
-  sec.items.forEach((item) => questions.push({ sectionIndex: si, item }));
-});
+// One progress segment per question.
+const questions = QUESTIONS.map((item, i) => ({ sectionIndex: i, item }));
 
 export function useAssessment() {
   const [step, setStep] = useState(STEP.INTRO);
@@ -21,7 +16,7 @@ export function useAssessment() {
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  // { areas, result, gateUrl } — only needed once every question is answered.
+  // { result, gateUrl } — only needed once every question is answered.
   const score = useMemo(
     () => (step >= STEP.GATE ? scoreAssessment(answers) : null),
     [step, answers]
@@ -54,7 +49,7 @@ export function useAssessment() {
   };
 
   return {
-    sections: SECTIONS, questions, starts,
+    questions,
     step, q, answers, score,
     start: () => go(STEP.QUESTIONS, 0),
     select,

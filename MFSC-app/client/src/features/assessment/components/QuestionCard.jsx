@@ -2,8 +2,8 @@ import { ArrowIcon } from '../../../components/common/Icons.jsx';
 
 const pad = (n) => String(n).padStart(2, '0');
 
-export default function QuestionCard({ sections, starts, questions, q, answers, onSelect, onNext, onBack }) {
-  const { sectionIndex, item } = questions[q];
+export default function QuestionCard({ questions, q, answers, onSelect, onNext, onBack }) {
+  const { item } = questions[q];
   const n = q + 1;
   const last = q === questions.length - 1;
   const answered = answers[item.id];
@@ -19,21 +19,17 @@ export default function QuestionCard({ sections, starts, questions, q, answers, 
           aria-valuenow={n}
           aria-label={`Question ${n} of ${questions.length}`}
         >
-          {sections.map((sec, si) => {
-            const len = sec.items.length;
-            const done = Math.max(0, Math.min(len, q - starts[si]));
-            return (
-              <span className="seg" key={sec.part}>
-                <i style={{ width: `${Math.round((done / len) * 100)}%` }} />
-              </span>
-            );
-          })}
+          {questions.map(({ item: it }, i) => (
+            <span className="seg" key={it.id}>
+              <i style={{ width: i < q ? '100%' : '0%' }} />
+            </span>
+          ))}
         </div>
         <p className="a-qnum">
           QUESTION {pad(n)} <span>OF {questions.length}</span>
         </p>
         <h2 className="a-qh" id="a-qh" tabIndex={-1}>{item.text}</h2>
-        <p className="a-pick">SELECT ONLY ONE{sectionIndex === 0 ? ' · DOESN’T AFFECT YOUR SCORE' : ''}</p>
+        <p className="a-pick">SELECT ONLY ONE</p>
         <div className="a-opts" role="radiogroup" aria-labelledby="a-qh">
           {item.opts.map((o, oi) => (
             <button
@@ -41,11 +37,11 @@ export default function QuestionCard({ sections, starts, questions, q, answers, 
               className="a-opt"
               role="radio"
               aria-checked={answered === oi}
-              key={o}
+              key={o.text}
               onClick={() => onSelect(oi)}
             >
               <span className="dot" aria-hidden="true" />
-              <span>{o}</span>
+              <span>{o.text}</span>
             </button>
           ))}
         </div>

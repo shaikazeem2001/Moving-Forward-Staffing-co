@@ -6,6 +6,4 @@ export const env = {
     .split(',')
     .map((o) => o.trim())
     .filter(Boolean),
-  ghlGateFormUrl:
-    process.env.GHL_GATE_FORM_URL || 'https://link.poisemediaco.com/widget/form/H7m62UZF4aMgDwEp61Sw',
 };

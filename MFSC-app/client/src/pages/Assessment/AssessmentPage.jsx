@@ -30,7 +30,7 @@ export default function AssessmentPage() {
   } else if (a.step === STEP.QUESTIONS) {
     body = (
       <QuestionCard
-        sections={a.sections} starts={a.starts} questions={a.questions} q={a.q} answers={a.answers}
+        questions={a.questions} q={a.q} answers={a.answers}
         onSelect={a.select} onNext={a.next} onBack={a.back}
       />
     );
@@ -44,16 +44,15 @@ export default function AssessmentPage() {
     <>
       <Seo
         title="Business Solutions Assessment | Moving Forward Solutions Co."
-        description="Find out what is keeping your business from moving forward. A 3-minute assessment across People, HR, Operations and Growth."
+        description="Find out what is keeping your business from moving forward. Answer three quick questions to find the MFSC solution designed to help you move forward."
       />
       <section className={`a-hero${a.step > 0 ? ' is-compact' : ''}`}>
         <div className="a-hero-in">
           <p className="kicker">MFSC Business Solutions Assessment</p>
           <h1 className="h1">What's keeping your business from moving forward?</h1>
-          <p className="a-pillars">People. HR. Operations. Growth.</p>
+          <p className="a-pillars">People. Operations. Growth.</p>
           <p className="a-lede">
-            Every business has challenges. The key is identifying which problems are actually holding you back. This
-            quick assessment takes about 3 minutes.
+            Answer three quick questions to identify your biggest business challenge and discover the MFSC solution designed to help you move forward.
           </p>
           <button type="button" className="btn btn--primary btn--lg" id="a-start-top" onClick={a.start}>
             Start My Assessment
