@@ -34,7 +34,7 @@ export default function HomePage() {
           </div>
 
           <div className="split" style={{ marginBottom: 'clamp(48px,7vw,96px)' }}>
-            <div className="media"><img src="/images/team-collab.jpg" alt="A team collaborating around a table in a bright office" width="1600" height="1067" loading="lazy" /></div>
+            <div className="media"><img src="/images/late-night-office.jpg" alt="A lit office at night with one person still working" width="1600" height="1067" loading="lazy" /></div>
             <div className="stack stack-lg">
               <p className="label">Lack of capacity</p>
               <p className="quote">&ldquo;If I don't do it, it doesn't get done.&rdquo;</p>
