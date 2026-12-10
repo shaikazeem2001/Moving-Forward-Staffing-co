@@ -28,7 +28,7 @@ export default function BusinessPage() {
           <div className="split" style={{ marginBottom: 'clamp(40px,6vw,72px)' }}>
             <div className="media"><img src="/images/late-night-office.jpg" alt="A lit office at night with one person still working" width="1600" height="900" loading="lazy" /></div>
             <div className="stack stack-lg">
-              <p className="label">Lack of capacity</p>
+              <p className="label">Holding it up</p>
               <h2 className="h2" id="cap-h">You can't grow a business you're too busy holding up.</h2>
               <p className="lede soft">When everything runs through you, the business can only move as fast as you can. We step in as your execution partner and give you direction, structure and support, so the work keeps moving without you carrying every piece.</p>
               <ul className="points">
@@ -39,9 +39,9 @@ export default function BusinessPage() {
           </div>
           <ul className="offers">
             <li>
-              <div><p className="need">&ldquo;Managing employees takes too much of my time.&rdquo;</p><h3>HR Partner</h3></div>
-              <div><p>A dedicated HR Account Specialist for onboarding, payroll admin, attendance and PTO, records and employee relations.</p><p className="price">Custom pricing</p></div>
-              <Link className="btn btn--navy" to="/about?topic=HR&amp;msg=I%20would%20like%20to%20book%20a%20consult%20about%20the%20HR%20Partner.#contact"><CaseIcon /><span>Book a Consult</span><ArrowIcon /></Link>
+              <div><p className="need">&ldquo;We need more customers, connections, and opportunities to grow.&rdquo;</p><h3>Growth Partner</h3></div>
+              <div><p>A dedicated business development partner focused on building meaningful relationships, generating leads, developing strategic partnerships, and creating new business opportunities.</p><p className="price">Custom pricing</p></div>
+              <Link className="btn btn--navy" to="/about?topic=Growth&amp;msg=I%20would%20like%20to%20book%20a%20consult%20about%20the%20Growth%20Partner.#contact"><CaseIcon /><span>Book a Consult</span><ArrowIcon /></Link>
             </li>
             <li>
               <div><p className="need">&ldquo;We need better systems and accountability.&rdquo;</p><h3>Operations Partner Pathway</h3></div>

@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import GhlEmbed from '../../components/common/GhlEmbed.jsx';
 import Seo from '../../components/common/Seo.jsx';
 import StickyCta from '../../components/layout/StickyCta.jsx';
@@ -37,13 +36,13 @@ export default function AboutPage() {
             <article className="person">
               <img src="/images/ebonee-wells.jpg" alt="Ebonee’ Wells" width="800" height="800" loading="lazy" />
               <h3 className="h3">Ebonee’ Wells</h3>
-              <p className="role">Founder &amp; CEO</p>
+              <p className="role">Operations &amp; Organizational Consultant<span style={{ display: 'block', fontSize: '0.8em', fontWeight: 400, marginTop: '2px' }}>Founder</span></p>
               <p className="bio">Ebonee provides the vision, strategic direction, and high-level oversight that keeps MFSC moving forward. She leads organizational planning, develops the strategy behind MFSC's solutions, and equips on-the-ground teams with the direction, structure, and resources needed to execute effectively and create meaningful impact.</p>
             </article>
             <article className="person">
               <img src="/images/jamiea-porter.jpg" alt="Jamiea Porter" width="800" height="800" loading="lazy" />
               <h3 className="h3">Jamiea Porter</h3>
-              <p className="role">Director of Business Development</p>
+              <p className="role">Director of Business Development<span style={{ display: 'block', fontSize: '0.8em', fontWeight: 400, marginTop: '2px' }}>Service Implementation Support</span></p>
               <p className="bio">Jamiea builds strategic relationships by identifying gaps and challenges facing individuals and businesses, then connecting them with the MFSC solution that best fits their needs. Her relationship-first approach helps turn real problems into meaningful opportunities, partnerships, and pathways forward.</p>
             </article>
           </div>
@@ -61,13 +60,13 @@ export default function AboutPage() {
               <span className="tag">Independent Contractor &middot; Per-Member Rate</span>
               <h3 className="h3">Member Success Coach</h3>
               <p>You've mastered the game. Now it's time to coach the players.</p>
-              <Link className="btn btn--primary" to="/about?topic=Coach%20opportunity&amp;msg=I%20would%20like%20to%20apply%20to%20be%20a%20Member%20Success%20Coach.#contact"><span>Apply to Coach</span><ArrowIcon /></Link>
+              <a className="btn btn--primary" href="https://aflexapp.com/f/CExwlWlY5hkCp63d" target="_blank" rel="noopener"><span>Apply to Coach</span><ArrowIcon /></a>
             </li>
             <li>
               <span className="tag">Independent Contractor &middot; 100% Commission-Based</span>
               <h3 className="h3">Business Development Representative</h3>
               <p>Make money solving problems. Build relationships, identify the need, connect them to solutions, get paid.</p>
-              <Link className="btn btn--primary" to="/about?topic=Business%20development%20opportunity&amp;msg=I%20would%20like%20to%20apply%20to%20be%20a%20Business%20Development%20Representative.#contact"><span>Apply to Represent</span><ArrowIcon /></Link>
+              <a className="btn btn--primary" href="https://aflexapp.com/f/t-4TT7Q4uG03hti8" target="_blank" rel="noopener"><span>Apply to Represent</span><ArrowIcon /></a>
             </li>
           </ul>
         </div>
